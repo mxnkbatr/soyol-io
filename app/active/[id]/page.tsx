@@ -684,7 +684,7 @@ export default function CourierOrderPage({
                   value={d}
                   onChange={(e) => onDigit(i, e.target.value)}
                   onKeyDown={(e) => onKeyDown(i, e)}
-                  className="h-14 w-full rounded-[14px] bg-[#f3f4f6] text-center text-[26px] font-bold tabular-nums outline-none focus:shadow-[0_0_0_3px_rgba(255,69,0,0.25)]"
+                  className="h-14 w-full rounded-[14px] bg-[var(--ios-fill)] text-center text-[26px] font-bold tabular-nums text-[var(--ios-label)] outline-none focus:shadow-[0_0_0_3px_rgba(255,69,0,0.25)]"
                   autoFocus={i === 0}
                 />
               ))}

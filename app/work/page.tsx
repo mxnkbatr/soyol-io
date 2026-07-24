@@ -1108,8 +1108,8 @@ function WorkHubInner() {
               className="dl-info-card w-full max-w-lg"
               onClick={(e) => e.stopPropagation()}
             >
-              <p className="text-[17px] font-bold">Татгалзах шалтгаан</p>
-              <p className="mt-1 text-[13px] text-[#6b7280]">
+              <p className="text-[17px] font-bold text-[var(--ios-label)]">Татгалзах шалтгаан</p>
+              <p className="mt-1 text-[13px] text-[var(--ios-secondary)]">
                 {rejectTarget.code} · acceptance rate-д нөлөөлнө
               </p>
               <div className="mt-3 space-y-2">
@@ -1119,7 +1119,7 @@ function WorkHubInner() {
                     type="button"
                     disabled={rejectBusy}
                     onClick={() => rejectOrder(r.id)}
-                    className="flex h-12 w-full items-center justify-center rounded-[14px] bg-[#f3f4f6] text-[14px] font-bold disabled:opacity-50"
+                    className="flex h-12 w-full items-center justify-center rounded-[14px] bg-[var(--ios-fill)] text-[14px] font-bold text-[var(--ios-label)] disabled:opacity-50"
                   >
                     {r.label}
                   </button>
@@ -1128,7 +1128,7 @@ function WorkHubInner() {
               <button
                 type="button"
                 onClick={() => setRejectTarget(null)}
-                className="mt-3 w-full py-2.5 text-[14px] font-semibold text-[#6b7280]"
+                className="mt-3 w-full py-2.5 text-[14px] font-semibold text-[var(--ios-secondary)]"
               >
                 Болих
               </button>

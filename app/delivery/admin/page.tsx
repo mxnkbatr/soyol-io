@@ -159,7 +159,7 @@ export default function DeliveryAdminDashboard() {
       {/* Mobile hero */}
       <div className="lg:hidden">
         <p className="text-[12px] font-bold text-[var(--ios-brand)]">Сайн байна уу</p>
-        <h1 className="mt-0.5 text-[26px] font-bold tracking-tight text-[#0f172a]">
+        <h1 className="mt-0.5 text-[26px] font-bold tracking-tight text-[var(--ios-label)]">
           Админ самбар
         </h1>
         <div className="mt-3 grid grid-cols-2 gap-2">
@@ -184,7 +184,7 @@ export default function DeliveryAdminDashboard() {
       <div className="hidden flex-wrap items-end justify-between gap-3 lg:flex">
         <div>
           <p className="text-[12px] font-semibold text-[var(--ios-brand)]">Админ панел</p>
-          <h1 className="mt-1 text-[32px] font-bold tracking-tight text-black">Самбар</h1>
+          <h1 className="mt-1 text-[32px] font-bold tracking-tight text-[var(--ios-label)]">Самбар</h1>
           <p className="mt-1 text-[14px] text-[var(--ios-secondary)]">
             Үйл ажиллагаа · хүмүүс · тайлан — нэг дороос
           </p>
@@ -239,7 +239,7 @@ export default function DeliveryAdminDashboard() {
                         <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       </div>
                     </div>
-                    <p className="mt-2.5 text-[22px] font-bold tracking-tight text-black sm:mt-3 sm:text-[28px]">
+                    <p className="mt-2.5 text-[22px] font-bold tracking-tight text-[var(--ios-label)] sm:mt-3 sm:text-[28px]">
                       {c.value}
                     </p>
                     <p className="mt-1 truncate text-[11px] text-[var(--ios-secondary)] sm:text-[12px]">
@@ -408,7 +408,7 @@ export default function DeliveryAdminDashboard() {
                       className="dl-card flex items-center justify-between gap-3 p-4 transition hover:ring-2 hover:ring-[rgba(255,69,0,0.2)]"
                     >
                       <div className="min-w-0">
-                        <p className="text-[15px] font-bold text-black">{s.label}</p>
+                        <p className="text-[15px] font-bold text-[var(--ios-label)]">{s.label}</p>
                         <p className="mt-1 text-[12px] leading-snug text-[var(--ios-secondary)]">
                           {s.desc}
                         </p>

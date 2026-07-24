@@ -96,19 +96,19 @@ export default function DeliveryAnalyticsPage() {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
-                className="rounded-[20px] border border-black/[0.06] bg-white p-5 shadow-sm"
+                className="rounded-[20px] border border-[var(--ios-separator)] bg-[var(--ios-bg-elevated)] p-5 shadow-sm"
               >
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--ios-secondary)]">
                   {m.label}
                 </p>
-                <p className="mt-3 text-[28px] font-bold tracking-tight text-black">{m.value}</p>
+                <p className="mt-3 text-[28px] font-bold tracking-tight text-[var(--ios-label)]">{m.value}</p>
                 <p className="mt-1 text-[12px] text-[var(--ios-secondary)]">{m.hint}</p>
               </motion.div>
             ))}
           </div>
 
           <div className="mt-5 grid gap-4 lg:grid-cols-2">
-            <div className="rounded-[20px] border border-black/[0.06] bg-white p-5 shadow-sm">
+            <div className="rounded-[20px] border border-[var(--ios-separator)] bg-[var(--ios-bg-elevated)] p-5 shadow-sm">
               <p className="text-[14px] font-bold">Долоо хоногийн эзлэхүүн</p>
               <div className="mt-6 flex h-40 items-end gap-3">
                 {bars.map((h, i) => (
@@ -129,7 +129,7 @@ export default function DeliveryAnalyticsPage() {
               </div>
             </div>
 
-            <div className="rounded-[20px] border border-black/[0.06] bg-white p-5 shadow-sm">
+            <div className="rounded-[20px] border border-[var(--ios-separator)] bg-[var(--ios-bg-elevated)] p-5 shadow-sm">
               <p className="text-[14px] font-bold">Үйл ажиллагаа</p>
               <dl className="mt-4 space-y-3 text-[14px]">
                 <div className="flex justify-between border-b border-black/[0.05] pb-3">

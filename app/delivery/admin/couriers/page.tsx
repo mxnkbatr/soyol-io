@@ -95,7 +95,7 @@ function money(n: number) {
 }
 
 function statusClass(status: string) {
-  if (status === 'OFFLINE') return 'bg-black/5 text-black/40';
+  if (status === 'OFFLINE') return 'bg-[var(--ios-fill)] text-[var(--ios-tertiary)]';
   if (status === 'ON_DELIVERY') return 'bg-[rgba(255,69,0,0.12)] text-[var(--ios-brand)]';
   return 'bg-[rgba(48,209,88,0.15)] text-[#1b8f3d]';
 }
@@ -559,7 +559,7 @@ function CourierDetailCard({
             <p className="text-[13px] font-bold">Идэвхтэй хүргэлт · {active.length}</p>
             <ul className="mt-3 space-y-2.5">
               {active.map((o) => (
-                <li key={o.id} className="rounded-[12px] bg-[#f8fafc] px-3 py-2.5">
+                <li key={o.id} className="rounded-[12px] bg-[var(--ios-fill-secondary)] px-3 py-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-[14px] font-bold">{o.code}</p>
                     <p className="text-[13px] font-bold text-[var(--ios-brand)]">
@@ -638,7 +638,7 @@ function StatBox({
       <p className="text-[11px] font-semibold text-[var(--ios-secondary)]">{label}</p>
       <p
         className={`mt-1.5 text-[18px] font-bold tabular-nums leading-tight ${
-          accent ? 'text-[var(--ios-brand)]' : 'text-[#0f172a]'
+          accent ? 'text-[var(--ios-brand)]' : 'text-[var(--ios-label)]'
         }`}
       >
         {value}

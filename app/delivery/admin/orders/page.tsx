@@ -337,7 +337,7 @@ export default function DeliveryAdminOrdersPage() {
             className={`rounded-[14px] px-1.5 py-2.5 text-center text-[11px] font-bold sm:shrink-0 sm:rounded-full sm:px-3.5 sm:py-2 sm:text-left sm:text-[12px] ${
               tab === t.id
                 ? 'bg-[var(--ios-brand)] text-white shadow-sm'
-                : 'border border-black/[0.06] bg-white text-[var(--ios-secondary)]'
+                : 'border border-[var(--ios-separator)] bg-[var(--ios-bg-elevated)] text-[var(--ios-secondary)]'
             }`}
           >
             <span className="sm:hidden">{t.short}</span>
@@ -484,7 +484,7 @@ export default function DeliveryAdminOrdersPage() {
                     className={`inline-flex items-center gap-1.5 rounded-[12px] px-3 py-2.5 text-[13px] font-bold transition ${
                       active
                         ? 'bg-gradient-to-r from-[#ff7a45] to-[#ff4500] text-white shadow-md'
-                        : 'bg-[#f2f2f7] text-[var(--ios-secondary)]'
+                        : 'bg-[var(--ios-fill)] text-[var(--ios-secondary)]'
                     }`}
                   >
                     <Icon className="h-4 w-4" />
@@ -523,7 +523,7 @@ export default function DeliveryAdminOrdersPage() {
             <button
               type="button"
               onClick={toggleAll}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#f2f2f7] px-3 py-2 text-[12px] font-bold"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ios-fill)] px-3 py-2 text-[12px] font-bold text-[var(--ios-label)]"
             >
               {selected.size === visible.length && visible.length > 0 ? (
                 <CheckSquare className="h-4 w-4 text-[var(--ios-brand)]" />
@@ -533,7 +533,7 @@ export default function DeliveryAdminOrdersPage() {
               Бүгдийг сонгох
             </button>
             <span className="text-[13px] text-[var(--ios-secondary)]">
-              Сонгосон: <b className="text-black">{selected.size}</b>
+              Сонгосон: <b className="text-[var(--ios-label)]">{selected.size}</b>
             </span>
           </div>
 
@@ -555,7 +555,7 @@ export default function DeliveryAdminOrdersPage() {
                         className={`inline-flex items-center gap-1.5 rounded-[12px] px-3 py-2.5 text-[13px] font-bold transition ${
                           active
                             ? 'bg-gradient-to-r from-[#ff7a45] to-[#ff4500] text-white shadow-md'
-                            : 'bg-[#f2f2f7] text-[var(--ios-secondary)]'
+                            : 'bg-[var(--ios-fill)] text-[var(--ios-secondary)]'
                         }`}
                       >
                         <Icon className="h-4 w-4" />
@@ -602,7 +602,7 @@ export default function DeliveryAdminOrdersPage() {
                 type="button"
                 disabled={busy || selected.size === 0}
                 onClick={pullSelected}
-                className="inline-flex h-11 items-center gap-2 rounded-[12px] border border-black/[0.08] bg-white px-4 text-[13px] font-bold disabled:opacity-40"
+                className="inline-flex h-11 items-center gap-2 rounded-[12px] border border-[var(--ios-separator)] bg-[var(--ios-bg-elevated)] px-4 text-[13px] font-bold text-[var(--ios-label)] disabled:opacity-40"
               >
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Undo2 className="h-4 w-4" />}
                 Жагсаалтаас буцаах
@@ -614,10 +614,10 @@ export default function DeliveryAdminOrdersPage() {
 
       {/* Sticky release bar — always visible while selecting */}
       {tab === 'release' && selected.size > 0 && (
-        <div className="fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-50 border-t border-black/[0.08] bg-white/95 px-4 py-3 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur-md lg:bottom-0 lg:left-[272px]">
+        <div className="fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-50 border-t border-[var(--ios-separator)] bg-[var(--ios-bg-elevated)]/95 px-4 py-3 shadow-[0_-8px_24px_rgba(15,23,42,0.12)] backdrop-blur-md lg:bottom-0 lg:left-[272px]">
           <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[13px] font-bold text-black">
+              <p className="text-[13px] font-bold text-[var(--ios-label)]">
                 {selected.size} захиалга · {VEHICLE_MN[vehicleType]} · ₮
                 {Number(courierPayout || 0).toLocaleString()}
               </p>
@@ -733,7 +733,7 @@ export default function DeliveryAdminOrdersPage() {
                         {o.customerPhone ? ` · ${o.customerPhone}` : ''}
                       </p>
                       {o.adminNote && (
-                        <p className="mt-1.5 rounded-lg bg-[#f8fafc] px-2 py-1.5 text-[12px] text-[var(--ios-secondary)]">
+                        <p className="mt-1.5 rounded-lg bg-[var(--ios-fill-secondary)] px-2 py-1.5 text-[12px] text-[var(--ios-secondary)]">
                           Админ: {o.adminNote}
                         </p>
                       )}

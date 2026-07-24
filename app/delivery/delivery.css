@@ -2180,11 +2180,43 @@ html.dark .auth-panel {
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
 }
 
-html.dark .auth-field input,
-html.dark .auth-field-icon input {
-  background: #12161e;
-  color: var(--auth-ink);
-  border-color: var(--auth-line);
+/* .auth-field IS the input — keep typed text visible on dark */
+html.dark .auth-field,
+html.dark .auth-field-icon .auth-field {
+  background: #0f141c !important;
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  caret-color: #ff4500;
+  border-color: rgba(148, 163, 184, 0.22);
+}
+
+html.dark .auth-field::placeholder {
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+  opacity: 1;
+}
+
+html.dark .auth-field:focus {
+  border-color: rgba(255, 69, 0, 0.55);
+  box-shadow: 0 0 0 4px rgba(255, 69, 0, 0.18);
+}
+
+html.dark .auth-field:-webkit-autofill,
+html.dark .auth-field:-webkit-autofill:hover,
+html.dark .auth-field:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f8fafc !important;
+  caret-color: #ff4500;
+  box-shadow: 0 0 0 1000px #0f141c inset !important;
+  transition: background-color 99999s ease-out;
+}
+
+html.dark .auth-field-icon > svg {
+  color: #94a3b8;
+}
+
+/* Admin: catch leftover Tailwind text-black on dark surfaces */
+html.dark .ios-root .text-black {
+  color: var(--ios-label) !important;
 }
 
 html.dark .auth-hero-mark {

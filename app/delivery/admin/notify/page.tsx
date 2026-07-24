@@ -53,7 +53,7 @@ export default function AdminNotifyPage() {
 
       <form
         onSubmit={onSend}
-        className="mt-6 max-w-xl rounded-[20px] border border-black/[0.06] bg-white p-5 shadow-sm"
+        className="mt-6 max-w-xl rounded-[20px] border border-[var(--ios-separator)] bg-[var(--ios-bg-elevated)] p-5 shadow-sm"
       >
         <div className="flex items-center gap-2">
           <div className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-gradient-to-br from-[#5BC4EF] to-[#007AFF] text-white">
@@ -76,7 +76,7 @@ export default function AdminNotifyPage() {
               className={`rounded-full px-3.5 py-2 text-[12px] font-bold ${
                 audience === opt.id
                   ? 'bg-[var(--ios-brand)] text-white'
-                  : 'bg-[#f2f2f7] text-[var(--ios-secondary)]'
+                  : 'bg-[var(--ios-fill)] text-[var(--ios-secondary)]'
               }`}
             >
               {opt.label}
@@ -90,7 +90,7 @@ export default function AdminNotifyPage() {
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="mt-1.5 h-12 w-full rounded-[14px] border border-black/[0.08] bg-[#f5f5f7] px-3 text-[15px] outline-none focus:border-[var(--ios-brand)]"
+            className="mt-1.5 h-12 w-full rounded-[14px] border border-[var(--ios-separator)] bg-[var(--ios-fill)] px-3 text-[15px] text-[var(--ios-label)] outline-none placeholder:text-[var(--ios-tertiary)] focus:border-[var(--ios-brand)]"
             placeholder="Жишээ: Хүргэлт удааширч байна"
           />
         </label>
@@ -101,7 +101,7 @@ export default function AdminNotifyPage() {
             rows={4}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            className="mt-1.5 w-full resize-none rounded-[14px] border border-black/[0.08] bg-[#f5f5f7] px-3 py-3 text-[15px] outline-none focus:border-[var(--ios-brand)]"
+            className="mt-1.5 w-full resize-none rounded-[14px] border border-[var(--ios-separator)] bg-[var(--ios-fill)] px-3 py-3 text-[15px] text-[var(--ios-label)] outline-none placeholder:text-[var(--ios-tertiary)] focus:border-[var(--ios-brand)]"
             placeholder="Дэлгэрэнгүй мэдээлэл…"
           />
         </label>
@@ -110,7 +110,7 @@ export default function AdminNotifyPage() {
           <input
             value={link}
             onChange={(e) => setLink(e.target.value)}
-            className="mt-1.5 h-12 w-full rounded-[14px] border border-black/[0.08] bg-[#f5f5f7] px-3 text-[15px] outline-none focus:border-[var(--ios-brand)]"
+            className="mt-1.5 h-12 w-full rounded-[14px] border border-[var(--ios-separator)] bg-[var(--ios-fill)] text-[var(--ios-label)] px-3 text-[15px] outline-none focus:border-[var(--ios-brand)]"
           />
         </label>
 
