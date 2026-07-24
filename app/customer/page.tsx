@@ -4,11 +4,18 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { CheckCircle2, ChevronRight, Clock3, MapPin, Package, Shield } from 'lucide-react';
+import {
+  CheckCircle2,
+  ChevronRight,
+  Clock3,
+  MapPin,
+  MapPinned,
+  Package,
+  Shield,
+} from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { authFetch } from '@/lib/clientAuth';
 import {
-  IOSLargeTitle,
   IOSScreen,
   IOSSpinnerScreen,
 } from '@/components/delivery/ios/primitives';
@@ -49,16 +56,25 @@ type PendingOrder = {
   paymentMethod: string | null;
 };
 
+function statusChipClass(status: string) {
+  if (status === 'shipped') return 'dl-chip dl-chip-brand';
+  if (status === 'delivered') return 'dl-chip dl-chip-cyan';
+  return 'dl-chip dl-chip-green';
+}
+
 function OtpCard({ code, orderCode }: { code: string; orderCode: string }) {
   return (
-    <div className="mx-4 mb-3 overflow-hidden rounded-[24px] bg-gradient-to-br from-[#111827] to-[#1f2937] p-5 text-white shadow-[0_16px_40px_rgba(17,24,39,0.25)]">
-      <div className="flex items-center gap-2">
-        <Shield className="h-4 w-4 text-[var(--ios-brand)]" />
-        <p className="text-[12px] font-semibold text-white/55">
-          Хүлээн авах код · {orderCode}
-        </p>
+    <div className="dl-otp-card mx-4 mb-4">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Shield className="h-4 w-4 text-[var(--ios-brand)]" />
+          <p className="text-[12px] font-semibold text-white/55">
+            Хүлээн авах код · {orderCode}
+          </p>
+        </div>
+        <span className="dl-live-dot" aria-hidden />
       </div>
-      <p className="mt-4 text-center text-[44px] font-bold tracking-[0.35em] tabular-nums">
+      <p className="mt-4 text-center text-[46px] font-bold tracking-[0.35em] tabular-nums">
         {code}
       </p>
       <p className="mt-2 text-center text-[12px] text-white/45">
@@ -70,6 +86,7 @@ function OtpCard({ code, orderCode }: { code: string; orderCode: string }) {
 
 function OrderCard({ order }: { order: MyOrder }) {
   const preview = order.items.slice(0, 3);
+  const isLive = order.status === 'shipped';
   return (
     <Link
       href={`/customer/orders/${order.id}`}
@@ -79,9 +96,12 @@ function OrderCard({ order }: { order: MyOrder }) {
       <div className="p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[20px] font-bold tracking-tight">{order.code}</p>
+            <div className="flex items-center gap-2">
+              <p className="text-[20px] font-bold tracking-tight">{order.code}</p>
+              {isLive && <span className="dl-live-dot" aria-label="Live" />}
+            </div>
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <span className="dl-chip dl-chip-green">
+              <span className={statusChipClass(order.status)}>
                 {order.statusLabel || STATUS_MN[order.status] || order.status}
               </span>
               {order.deliveryOtp && (
@@ -151,11 +171,12 @@ function OrderCard({ order }: { order: MyOrder }) {
 }
 
 export default function CustomerHomePage() {
-  const { isLoading, isAuthenticated, isCourier, isAdmin } = useAuth();
+  const { user, isLoading, isAuthenticated, isCourier, isAdmin } = useAuth();
   const router = useRouter();
   const [orders, setOrders] = useState<MyOrder[]>([]);
   const [pending, setPending] = useState<PendingOrder[]>([]);
   const [loadingOrders, setLoadingOrders] = useState(true);
+  const [tab, setTab] = useState<'active' | 'past'>('active');
 
   useEffect(() => {
     if (isLoading) return;
@@ -214,57 +235,83 @@ export default function CustomerHomePage() {
 
   const active = orders.filter((o) => o.status !== 'delivered');
   const past = orders.filter((o) => o.status === 'delivered');
+  const trackable = active.filter((o) =>
+    ['confirmed', 'processing', 'shipped'].includes(o.status)
+  );
   const withOtp = active.filter((o) => o.deliveryOtp);
+  const firstName = (user?.name || 'Хэрэглэгч').split(' ')[0];
 
   return (
     <IOSScreen className="pb-28">
-      <IOSLargeTitle
-        eyebrow="Хэрэглэгч"
-        title="Миний бараа"
-        subtitle="Хүргэгч · чат · хүлээн авах код"
-      />
-
-      {withOtp[0] && (
-        <OtpCard code={withOtp[0].deliveryOtp!} orderCode={withOtp[0].code} />
-      )}
-
-      <div className="dl-card mx-4 mb-4 flex items-start gap-3 px-4 py-3.5">
-        <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[var(--ios-green)]" />
-        <p className="text-[13px] leading-snug text-[var(--ios-secondary)]">
-          Хүргэгч томилогдвол нэр, утас харагдана. Залгаж · чатлаж болно. Ирэхэд 4 оронтой
-          кодыг хэлнэ үү.
+      <div className="px-5 pt-2">
+        <p className="text-[13px] font-semibold text-[var(--ios-secondary)]">Сайн байна уу</p>
+        <h1 className="mt-0.5 text-[32px] font-bold tracking-tight">{firstName}</h1>
+        <p className="mt-1 text-[14px] font-medium text-[var(--ios-secondary)]">
+          Захиалга · хүргэгч · хүлээн авах код
         </p>
       </div>
+
+      <div className="mt-4 grid grid-cols-3 gap-2.5 px-4">
+        <div className="dl-card p-3.5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-gradient-to-br from-[#ff7a45] to-[#ff4500] text-white">
+            <Package className="h-4 w-4" />
+          </div>
+          <p className="mt-3 text-[26px] font-bold leading-none tracking-tight">{active.length}</p>
+          <p className="mt-1.5 text-[11px] font-semibold text-[var(--ios-secondary)]">Идэвхтэй</p>
+        </div>
+        <Link href="/customer/track" className="dl-card p-3.5 transition-transform active:scale-[0.98]">
+          <div className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-gradient-to-br from-[#38bdf8] to-[#0284c7] text-white">
+            <MapPinned className="h-4 w-4" />
+          </div>
+          <p className="mt-3 text-[26px] font-bold leading-none tracking-tight">{trackable.length}</p>
+          <p className="mt-1.5 text-[11px] font-semibold text-[var(--ios-secondary)]">Track</p>
+        </Link>
+        <div className="dl-card p-3.5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-[12px] bg-gradient-to-br from-[#4ade80] to-[#16a34a] text-white">
+            <CheckCircle2 className="h-4 w-4" />
+          </div>
+          <p className="mt-3 text-[26px] font-bold leading-none tracking-tight">{past.length}</p>
+          <p className="mt-1.5 text-[11px] font-semibold text-[var(--ios-secondary)]">Хүргэгдсэн</p>
+        </div>
+      </div>
+
+      {withOtp[0] && (
+        <div className="mt-4">
+          <OtpCard code={withOtp[0].deliveryOtp!} orderCode={withOtp[0].code} />
+        </div>
+      )}
 
       {loadingOrders ? (
         <div className="flex justify-center py-16">
           <div className="ios-spinner" />
         </div>
       ) : (
-        <div className="space-y-6 px-4">
-          <section>
-            <p className="ios-section-header !px-1">Баталгаажсан · хүргэлт</p>
-            {active.length === 0 ? (
-              <div className="dl-card px-5 py-12 text-center">
-                <Package className="mx-auto h-9 w-9 text-[var(--ios-tertiary)]" />
-                <p className="mt-3 text-[16px] font-bold">Одоогоор бараа алга</p>
-                <p className="mt-1.5 text-[13px] text-[var(--ios-secondary)]">
-                  Дэлгүүрээс захиалга хийж төлбөрөө төлсний дараа энд харагдана.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {active.map((o) => (
-                  <OrderCard key={o.id} order={o} />
-                ))}
-              </div>
-            )}
-          </section>
+        <div className="mt-2 px-4">
+          <div className="dl-hub-tabs !mx-0">
+            <button
+              type="button"
+              className={`dl-hub-tab ${tab === 'active' ? 'dl-hub-tab-active' : ''}`}
+              onClick={() => setTab('active')}
+            >
+              Идэвхтэй
+              <span className="dl-hub-tab-count">{active.length}</span>
+            </button>
+            <button
+              type="button"
+              className={`dl-hub-tab ${tab === 'past' ? 'dl-hub-tab-active' : ''}`}
+              onClick={() => setTab('past')}
+            >
+              Түүх
+              <span className="dl-hub-tab-count">{past.length}</span>
+            </button>
+          </div>
 
-          {pending.length > 0 && (
-            <section>
-              <p className="ios-section-header !px-1">Төлбөр хүлээгдэж буй</p>
-              <div className="space-y-3">
+          {pending.length > 0 && tab === 'active' && (
+            <section className="mt-4">
+              <p className="mb-2.5 text-[13px] font-bold text-[var(--ios-secondary)]">
+                Төлбөр хүлээгдэж буй
+              </p>
+              <div className="space-y-2.5">
                 {pending.map((o) => (
                   <div key={o.id} className="dl-card flex items-center gap-3 p-4">
                     <div className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[rgba(245,158,11,0.15)] text-[var(--ios-orange)]">
@@ -273,7 +320,7 @@ export default function CustomerHomePage() {
                     <div className="min-w-0 flex-1">
                       <p className="text-[15px] font-bold">{o.code}</p>
                       <p className="text-[12px] text-[var(--ios-secondary)]">
-                        {o.itemsCount} бараа · төлбөр баталгаажаагүй
+                        {o.itemsCount} бараа · баталгаажаагүй
                       </p>
                     </div>
                     <p className="text-[14px] font-bold text-[var(--ios-brand)]">
@@ -285,28 +332,52 @@ export default function CustomerHomePage() {
             </section>
           )}
 
-          <section>
-            <p className="ios-section-header !px-1">Хүргэгдсэн</p>
-            {past.length === 0 ? (
-              <div className="dl-card px-5 py-8 text-center">
-                <p className="text-[13px] text-[var(--ios-secondary)]">Хүргэгдсэн захиалга алга</p>
+          <section className="mt-4">
+            {tab === 'active' ? (
+              active.length === 0 ? (
+                <div className="dl-card px-5 py-12 text-center">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[rgba(255,69,0,0.1)]">
+                    <Package className="h-7 w-7 text-[var(--ios-brand)]" />
+                  </div>
+                  <p className="mt-4 text-[17px] font-bold">Одоогоор бараа алга</p>
+                  <p className="mt-1.5 text-[13px] leading-snug text-[var(--ios-secondary)]">
+                    Дэлгүүрээс захиалга хийж төлбөрөө төлсний дараа энд харагдана.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {active.map((o) => (
+                    <OrderCard key={o.id} order={o} />
+                  ))}
+                </div>
+              )
+            ) : past.length === 0 ? (
+              <div className="dl-card px-5 py-10 text-center">
+                <p className="text-[14px] text-[var(--ios-secondary)]">Хүргэгдсэн захиалга алга</p>
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {past.map((o) => (
                   <Link
                     key={o.id}
                     href={`/customer/orders/${o.id}`}
-                    className="dl-card flex items-center gap-3 p-4 active:scale-[0.99] transition-transform"
+                    className="dl-card flex items-center gap-3 p-4 transition-transform active:scale-[0.99]"
                   >
+                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[rgba(34,197,94,0.14)] text-[#16a34a]">
+                      <CheckCircle2 className="h-5 w-5" />
+                    </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-[15px] font-bold">{o.code}</p>
                       <p className="mt-0.5 truncate text-[12px] text-[var(--ios-secondary)]">
                         {o.items.map((i) => i.name).join(', ')}
                       </p>
                     </div>
-                    <span className="dl-chip dl-chip-cyan">{STATUS_MN.delivered}</span>
-                    <ChevronRight className="h-4 w-4 text-[var(--ios-tertiary)]" />
+                    <div className="shrink-0 text-right">
+                      <span className="dl-chip dl-chip-cyan">{STATUS_MN.delivered}</span>
+                      <p className="mt-1.5 text-[13px] font-bold tabular-nums text-[var(--ios-brand)]">
+                        ₮{Number(o.total || 0).toLocaleString()}
+                      </p>
+                    </div>
                   </Link>
                 ))}
               </div>

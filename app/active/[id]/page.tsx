@@ -86,8 +86,19 @@ export default function CourierOrderPage({
   const [submitting, setSubmitting] = useState(false);
   const [podUploading, setPodUploading] = useState(false);
   const [done, setDone] = useState(false);
+  const [openChat, setOpenChat] = useState(false);
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
   const fileRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    try {
+      if (new URLSearchParams(window.location.search).get('chat') === '1') {
+        setOpenChat(true);
+      }
+    } catch {
+      /* ignore */
+    }
+  }, [id]);
 
   const {
     data: loc,
@@ -99,9 +110,11 @@ export default function CourierOrderPage({
     isAuthenticated && (isCourier || isAdmin) && !!order?.isMine
   );
 
-  const load = async () => {
-    setLoading(true);
-    setLoadError(null);
+  const load = async (silent = false) => {
+    if (!silent) {
+      setLoading(true);
+      setLoadError(null);
+    }
     try {
       if (!id || id === 'undefined' || id === 'null') {
         throw new Error('Буруу захиалгын ID');
@@ -112,17 +125,40 @@ export default function CourierOrderPage({
         throw new Error(data.error || `Алдаа (${res.status})`);
       }
       if (!data.order) throw new Error('Захиалга олдсонгүй');
-      setOrder(data.order);
-      if (data.order?.hasOtp || data.order?.deliveryOtpRequestedAt) {
+
+      const next = data.order as OrderDetail & { status: string };
+      setOrder(next);
+
+      // Admin (or anyone) already completed — leave this screen
+      if (next.status === 'delivered') {
+        setDone(true);
+        setOtpPhase(false);
+        toast.success('Хүргэлт дууссан', { id: 'order-delivered' });
+        setTimeout(async () => {
+          const { resolveCourierHomePath } = await import('@/lib/delivery/courierHome');
+          router.replace(await resolveCourierHomePath());
+        }, 1200);
+        return;
+      }
+
+      if (next.status === 'cancelled') {
+        toast.error('Захиалга цуцлагдсан');
+        router.replace('/work');
+        return;
+      }
+
+      if (next.hasOtp || next.deliveryOtpRequestedAt) {
         setOtpPhase(true);
       }
     } catch (err: any) {
       const msg = err.message || 'Захиалга олдсонгүй';
-      setLoadError(msg);
-      setOrder(null);
-      toast.error(msg);
+      if (!silent) {
+        setLoadError(msg);
+        setOrder(null);
+        toast.error(msg);
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
@@ -133,8 +169,23 @@ export default function CourierOrderPage({
   }, [isLoading, isAuthenticated, isCourier, isAdmin, router]);
 
   useEffect(() => {
+    toast.dismiss();
+  }, [id]);
+
+  useEffect(() => {
     if (!isAuthenticated || (!isCourier && !isAdmin)) return;
-    load();
+    void load(false);
+    const t = setInterval(() => void load(true), 4000);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void load(true);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onVisible);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, isAuthenticated, isCourier, isAdmin]);
 
@@ -221,7 +272,11 @@ export default function CourierOrderPage({
         setOrder((o) => (o ? { ...o, courierFlowStep: next } : o));
         return;
       }
-      if (!result.res!.ok) throw new Error(result.data.error || 'Алдаа');
+      if (!result.res!.ok) {
+        // Geofence: inline UI already shows distance — no toast spam
+        if (result.data?.geofenceBlocked) return;
+        throw new Error(result.data.error || 'Алдаа');
+      }
       triggerHaptic();
       toast.success(result.data.message || STEP_MN[next]);
       await load();
@@ -233,10 +288,8 @@ export default function CourierOrderPage({
   };
 
   const startComplete = async () => {
-    if (order?.preciseDropoff && !withinGeofence && distanceM != null) {
-      toast.error(`Хаягнаас ${distanceM}м хол — ойртоно уу`);
-      return;
-    }
+    // Block quietly — distance is already on the map / status chip
+    if (order?.preciseDropoff && !withinGeofence) return;
     setRequestingOtp(true);
     try {
       await advanceStep('completing').catch(() => {});
@@ -287,10 +340,7 @@ export default function CourierOrderPage({
       toast.error('4 оронтой код оруулна уу');
       return;
     }
-    if (order?.preciseDropoff && !withinGeofence && distanceM != null) {
-      toast.error(`Хаягнаас ${distanceM}м хол — ойртож дахин оролдоно уу`);
-      return;
-    }
+    if (order?.preciseDropoff && !withinGeofence) return;
     setSubmitting(true);
     try {
       const body: any = { otp: otpValue };
@@ -304,7 +354,10 @@ export default function CourierOrderPage({
         toast.success('Оффлайн хадгаллаа — онлайн болоход баталгаажна');
         return;
       }
-      if (!result.res!.ok) throw new Error(result.data.error || 'Баталгаажуулалт амжилтгүй');
+      if (!result.res!.ok) {
+        if (result.data?.geofenceBlocked) return;
+        throw new Error(result.data.error || 'Баталгаажуулалт амжилтгүй');
+      }
       triggerHaptic();
       setDone(true);
       toast.success(result.data.message || 'Хүргэлт дууслаа');
@@ -353,9 +406,17 @@ export default function CourierOrderPage({
           <Check className="h-10 w-10 text-[var(--ios-green)]" />
         </div>
         <p className="ios-title-2 mt-5">Хүргэлт дууслаа</p>
-        <p className="ios-subhead mt-2">{order.code} амжилттай баталгаажлаа</p>
+        <p className="ios-subhead mt-2">
+          {order?.code || 'Захиалга'} амжилттай баталгаажлаа
+        </p>
+        <p className="mt-2 text-[13px] text-[var(--ios-secondary)]">Буцаж байна…</p>
       </IOSScreen>
     );
+  }
+
+  // Safety: never show OTP actions for already-delivered orders
+  if (order.status === 'delivered') {
+    return <IOSSpinnerScreen />;
   }
 
   const mine = order.isMine;
@@ -378,11 +439,13 @@ export default function CourierOrderPage({
             type="button"
             onClick={() => {
               // Авсан захиалгатай үед бэлэн жагсаалт руу буцахгүй — хүргэлт дуустал үлдэнэ
-              if (mine) {
+              if (mine && order.status !== 'delivered') {
                 toast('Хүргэлт дуустал энэ дэлгэцэд үлдээрэй');
                 return;
               }
-              router.replace('/work');
+              void import('@/lib/delivery/courierHome').then(({ resolveCourierHomePath }) =>
+                resolveCourierHomePath().then((p) => router.replace(p))
+              );
             }}
             className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15"
           >
@@ -565,6 +628,7 @@ export default function CourierOrderPage({
               peerName={order.customerName}
               peerPhone={order.customerPhone}
               peerRoleLabel="Захиалагч"
+              autoOpen={openChat}
             />
           </section>
         )}
@@ -709,11 +773,17 @@ export default function CourierOrderPage({
         {mine && !otpPhase && (step === 'arrived' || step === 'completing') && (
           <button
             type="button"
-            disabled={requestingOtp}
+            disabled={requestingOtp || (order.preciseDropoff && !withinGeofence)}
             onClick={startComplete}
             className="flex h-12 w-full items-center justify-center rounded-full bg-[var(--ios-brand)] text-[15px] font-bold text-white disabled:opacity-40"
           >
-            {requestingOtp ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Хүргэлт дуусгах · OTP'}
+            {requestingOtp ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : order.preciseDropoff && !withinGeofence && distanceM != null ? (
+              `Ойртоно уу · ${distanceM}м`
+            ) : (
+              'Хүргэлт дуусгах · OTP'
+            )}
           </button>
         )}
 

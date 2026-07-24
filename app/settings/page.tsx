@@ -6,6 +6,8 @@ import { ChevronLeft, ChevronRight, User, Lock, Phone, Globe, Moon, Bell, CheckC
 import { useGoogleLogin } from '@react-oauth/google';
 import toast from 'react-hot-toast';
 import { useAuth } from '@/context/AuthContext';
+import { useTheme } from '@/context/ThemeContext';
+import { triggerHaptic } from '@/lib/haptics';
 
 // Google icon
 function GoogleIcon({ size = 18 }) {
@@ -169,103 +171,128 @@ function ConnectedAccountsSection() {
 }
 
 export default function SettingsPage() {
-  const [darkMode, setDarkMode] = useState(false);
+  const { isDark, toggle } = useTheme();
   const [pushNotif, setPushNotif] = useState(true);
 
   return (
-    <div className="min-h-screen bg-[#F5F5F5] font-sans pb-10">
+    <div className="min-h-screen bg-[var(--soyol-canvas)] font-sans pb-10 text-[var(--soyol-ink)]">
       {/* Header */}
-      <div className="bg-white h-[56px] flex items-center px-4 shadow-[0_2px_8px_rgba(0,0,0,0.06)] sticky top-0 z-50">
-        <Link href="/profile" className="p-2 -ml-2 text-[#1A1A1A]">
-          <ChevronLeft className="w-6 h-6" strokeWidth={2} />
+      <div className="sticky top-0 z-50 flex h-[56px] items-center border-b border-[var(--soyol-line)] bg-[var(--soyol-surface)] px-4 shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
+        <Link href="/profile" className="-ml-2 p-2 text-[var(--soyol-ink)]">
+          <ChevronLeft className="h-6 w-6" strokeWidth={2} />
         </Link>
-        <h1 className="flex-1 text-center text-[16px] font-bold text-[#1A1A1A] pr-8">
+        <h1 className="flex-1 pr-8 text-center text-[16px] font-bold text-[var(--soyol-ink)]">
           Тохиргоо
         </h1>
       </div>
 
-      <div className="p-4 space-y-6 mt-2">
-
+      <div className="mt-2 space-y-6 p-4">
         {/* Дансны тохиргоо */}
         <div>
-          <h2 className="text-[11px] font-bold text-[#999999] uppercase tracking-wider ml-4 mb-2">Дансны тохиргоо</h2>
-          <div className="bg-white rounded-[14px] shadow-[0_2px_8px_rgba(0,0,0,0.06)] overflow-hidden">
-
-            <Link href="/profile/edit" className="flex items-center justify-between px-4 h-[64px] active:bg-gray-50 transition-colors border-b border-[#F5F5F5]">
+          <h2 className="mb-2 ml-4 text-[11px] font-bold uppercase tracking-wider text-[var(--soyol-muted)]">
+            Дансны тохиргоо
+          </h2>
+          <div className="overflow-hidden rounded-[14px] border border-[var(--soyol-line)] bg-[var(--soyol-surface)] shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
+            <Link
+              href="/profile/edit"
+              className="flex h-[64px] items-center justify-between border-b border-[var(--soyol-line)] px-4 transition-colors active:bg-black/[0.04] dark:active:bg-white/[0.06]"
+            >
               <div className="flex items-center gap-4">
-                <User className="w-[22px] h-[22px] text-[#444444]" strokeWidth={1.5} />
-                <span className="text-[15px] font-bold text-[#1A1A1A]">Профайл засах</span>
+                <User className="h-[22px] w-[22px] text-[var(--soyol-muted)]" strokeWidth={1.5} />
+                <span className="text-[15px] font-bold text-[var(--soyol-ink)]">Профайл засах</span>
               </div>
-              <ChevronRight className="w-5 h-5 text-[#CCCCCC]" strokeWidth={2} />
+              <ChevronRight className="h-5 w-5 text-[var(--soyol-soft)]" strokeWidth={2} />
             </Link>
 
-            <Link href="/settings/security" className="flex items-center justify-between px-4 h-[64px] active:bg-gray-50 transition-colors border-b border-[#F5F5F5]">
+            <Link
+              href="/settings/security"
+              className="flex h-[64px] items-center justify-between border-b border-[var(--soyol-line)] px-4 transition-colors active:bg-black/[0.04] dark:active:bg-white/[0.06]"
+            >
               <div className="flex items-center gap-4">
-                <Lock className="w-[22px] h-[22px] text-[#444444]" strokeWidth={1.5} />
-                <span className="text-[15px] font-bold text-[#1A1A1A]">Нууц үг солих</span>
+                <Lock className="h-[22px] w-[22px] text-[var(--soyol-muted)]" strokeWidth={1.5} />
+                <span className="text-[15px] font-bold text-[var(--soyol-ink)]">Нууц үг солих</span>
               </div>
-              <ChevronRight className="w-5 h-5 text-[#CCCCCC]" strokeWidth={2} />
+              <ChevronRight className="h-5 w-5 text-[var(--soyol-soft)]" strokeWidth={2} />
             </Link>
 
-            <Link href="/profile/phone" className="flex items-center justify-between px-4 h-[64px] active:bg-gray-50 transition-colors">
+            <Link
+              href="/profile/phone"
+              className="flex h-[64px] items-center justify-between px-4 transition-colors active:bg-black/[0.04] dark:active:bg-white/[0.06]"
+            >
               <div className="flex items-center gap-4">
-                <Phone className="w-[22px] h-[22px] text-[#444444]" strokeWidth={1.5} />
-                <span className="text-[15px] font-bold text-[#1A1A1A]">Утасны дугаар</span>
+                <Phone className="h-[22px] w-[22px] text-[var(--soyol-muted)]" strokeWidth={1.5} />
+                <span className="text-[15px] font-bold text-[var(--soyol-ink)]">Утасны дугаар</span>
               </div>
-              <ChevronRight className="w-5 h-5 text-[#CCCCCC]" strokeWidth={2} />
+              <ChevronRight className="h-5 w-5 text-[var(--soyol-soft)]" strokeWidth={2} />
             </Link>
-
           </div>
         </div>
 
-        {/* Connected Accounts */}
         <ConnectedAccountsSection />
 
-        {/* Апп тохиргоо */}
         <div>
-          <h2 className="text-[11px] font-bold text-[#999999] uppercase tracking-wider ml-4 mb-2">Апп тохиргоо</h2>
-          <div className="bg-white rounded-[14px] shadow-[0_2px_8px_rgba(0,0,0,0.06)] overflow-hidden">
-
-            <button className="w-full flex items-center justify-between px-4 h-[64px] active:bg-gray-50 transition-colors border-b border-[#F5F5F5]">
+          <h2 className="mb-2 ml-4 text-[11px] font-bold uppercase tracking-wider text-[var(--soyol-muted)]">
+            Апп тохиргоо
+          </h2>
+          <div className="overflow-hidden rounded-[14px] border border-[var(--soyol-line)] bg-[var(--soyol-surface)] shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
+            <button
+              type="button"
+              className="flex h-[64px] w-full items-center justify-between border-b border-[var(--soyol-line)] px-4 transition-colors active:bg-black/[0.04] dark:active:bg-white/[0.06]"
+            >
               <div className="flex items-center gap-4">
-                <Globe className="w-[22px] h-[22px] text-[#444444]" strokeWidth={1.5} />
-                <span className="text-[15px] font-bold text-[#1A1A1A]">Хэл</span>
+                <Globe className="h-[22px] w-[22px] text-[var(--soyol-muted)]" strokeWidth={1.5} />
+                <span className="text-[15px] font-bold text-[var(--soyol-ink)]">Хэл</span>
               </div>
-              <div className="flex items-center gap-2 text-[#999999]">
+              <div className="flex items-center gap-2 text-[var(--soyol-muted)]">
                 <span className="text-[14px] font-medium">Монгол</span>
-                <ChevronRight className="w-5 h-5" strokeWidth={2} />
+                <ChevronRight className="h-5 w-5" strokeWidth={2} />
               </div>
             </button>
 
-            <div className="flex items-center justify-between px-4 h-[64px] border-b border-[#F5F5F5]">
+            <div className="flex h-[64px] items-center justify-between border-b border-[var(--soyol-line)] px-4">
               <div className="flex items-center gap-4">
-                <Moon className="w-[22px] h-[22px] text-[#444444]" strokeWidth={1.5} />
-                <span className="text-[15px] font-bold text-[#1A1A1A]">Харанхуй горим</span>
+                <Moon className="h-[22px] w-[22px] text-[var(--soyol-muted)]" strokeWidth={1.5} />
+                <span className="text-[15px] font-bold text-[var(--soyol-ink)]">Харанхуй горим</span>
               </div>
               <button
-                onClick={() => setDarkMode(!darkMode)}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${darkMode ? 'bg-[#FF6B00]' : 'bg-[#E5E5E5]'}`}
+                type="button"
+                onClick={() => {
+                  triggerHaptic();
+                  toggle();
+                }}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                  isDark ? 'bg-[#FF6B00]' : 'bg-[#E5E5E5]'
+                }`}
               >
-                <span className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${darkMode ? 'translate-x-5' : 'translate-x-1'}`} />
+                <span
+                  className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
+                    isDark ? 'translate-x-5' : 'translate-x-1'
+                  }`}
+                />
               </button>
             </div>
 
-            <div className="flex items-center justify-between px-4 h-[64px]">
+            <div className="flex h-[64px] items-center justify-between px-4">
               <div className="flex items-center gap-4">
-                <Bell className="w-[22px] h-[22px] text-[#444444]" strokeWidth={1.5} />
-                <span className="text-[15px] font-bold text-[#1A1A1A]">Push мэдэгдэл</span>
+                <Bell className="h-[22px] w-[22px] text-[var(--soyol-muted)]" strokeWidth={1.5} />
+                <span className="text-[15px] font-bold text-[var(--soyol-ink)]">Push мэдэгдэл</span>
               </div>
               <button
+                type="button"
                 onClick={() => setPushNotif(!pushNotif)}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${pushNotif ? 'bg-[#FF6B00]' : 'bg-[#E5E5E5]'}`}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                  pushNotif ? 'bg-[#FF6B00]' : 'bg-[#E5E5E5]'
+                }`}
               >
-                <span className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${pushNotif ? 'translate-x-5' : 'translate-x-1'}`} />
+                <span
+                  className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
+                    pushNotif ? 'translate-x-5' : 'translate-x-1'
+                  }`}
+                />
               </button>
             </div>
-
           </div>
         </div>
-
       </div>
     </div>
   );

@@ -117,7 +117,7 @@ export async function POST(
     };
     const result = await chat.insertOne(doc);
 
-    // Lightweight in-app notification to peer
+    // In-app + push notification to peer — deep link opens chat sheet
     try {
       const order = access.order!;
       const peerId =
@@ -129,6 +129,11 @@ export async function POST(
             ? String(order.courierId)
             : null;
       if (peerId) {
+        const link =
+          senderRole === 'courier' || senderRole === 'admin'
+            ? `/customer/orders/${id}?chat=1`
+            : `/active/${id}?chat=1`;
+
         const notifications = await getCollection('notifications');
         await notifications.insertOne({
           userId: peerId,
@@ -136,12 +141,18 @@ export async function POST(
           message: text.slice(0, 120),
           type: 'delivery_chat',
           isRead: false,
-          link:
-            senderRole === 'courier'
-              ? `/delivery/track/${id}?token=demo`
-              : `/active/${id}`,
+          link,
+          orderId: id,
           createdAt: new Date(),
         });
+
+        const { sendPushToUser } = await import('@/lib/fcm');
+        void sendPushToUser({
+          userId: peerId,
+          title: '💬 Хүргэлтийн мессеж',
+          body: text.slice(0, 120),
+          data: { url: link, type: 'delivery_chat', orderId: id },
+        }).catch(() => {});
       }
     } catch {
       /* ignore notify errors */

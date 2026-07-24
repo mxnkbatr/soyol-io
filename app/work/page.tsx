@@ -284,17 +284,17 @@ function NearOrderCard({
           <p className="dl-info-code">{order.code}</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {order.district && (
-              <span className="rounded-full bg-[#f3f4f6] px-2.5 py-1 text-[11px] font-bold text-[#4b5563]">
+              <span className="rounded-full bg-[var(--ios-fill)] px-2.5 py-1 text-[11px] font-bold text-[var(--ios-secondary)]">
                 {order.district}
               </span>
             )}
             {(order.packageTag || order.packageLabel) && (
-              <span className="rounded-full bg-[rgba(255,69,0,0.1)] px-2.5 py-1 text-[11px] font-bold text-[#c2410c]">
+              <span className="rounded-full bg-[rgba(255,69,0,0.14)] px-2.5 py-1 text-[11px] font-bold text-[var(--ios-brand)]">
                 {order.packageTag || order.packageLabel}
               </span>
             )}
             {order.batchSiblingId && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[rgba(6,182,212,0.12)] px-2.5 py-1 text-[11px] font-bold text-[#0e7490]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[rgba(6,182,212,0.16)] px-2.5 py-1 text-[11px] font-bold text-[var(--ios-cyan)]">
                 <Route className="h-3 w-3" />
                 Batch ойр
               </span>
@@ -310,7 +310,7 @@ function NearOrderCard({
               triggerHaptic();
               onReject(order);
             }}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f3f4f6] text-[#6b7280]"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--ios-fill)] text-[var(--ios-secondary)]"
             aria-label="Татгалзах"
             title="Татгалзах"
           >
@@ -417,7 +417,7 @@ function MineCard({
       </div>
 
       {order.packageTag && (
-        <p className="mt-3 inline-flex rounded-full bg-[rgba(255,69,0,0.1)] px-2.5 py-1 text-[11px] font-bold text-[#c2410c]">
+        <p className="mt-3 inline-flex rounded-full bg-[rgba(255,69,0,0.14)] px-2.5 py-1 text-[11px] font-bold text-[var(--ios-brand)]">
           {order.packageTag}
         </p>
       )}
@@ -841,15 +841,15 @@ function WorkHubInner() {
         style={{ paddingTop: 'max(8px, env(safe-area-inset-top))' }}
       >
         <div className="flex items-center justify-between gap-3">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 shadow-sm ring-1 ring-black/[0.05]">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ios-bg-elevated)]/90 px-2.5 py-1 shadow-sm ring-1 ring-[var(--ios-separator)]">
             <span
               className={`h-2 w-2 rounded-full ${
                 online
                   ? 'bg-[#16a34a] shadow-[0_0_0_3px_rgba(34,197,94,0.28)]'
-                  : 'bg-[#9ca3af]'
+                  : 'bg-[var(--ios-tertiary)]'
               }`}
             />
-            <span className="text-[12px] font-bold text-[#6b7280]">
+            <span className="text-[12px] font-bold text-[var(--ios-secondary)]">
               {online ? 'Хүлээн авч байна' : 'Оффлайн'}
             </span>
           </div>
@@ -858,7 +858,7 @@ function WorkHubInner() {
             <button
               type="button"
               onClick={refreshAll}
-              className="flex h-9 items-center gap-1.5 rounded-full bg-white/90 px-3 text-[#6b7280] shadow-sm ring-1 ring-black/[0.05]"
+              className="flex h-9 items-center gap-1.5 rounded-full bg-[var(--ios-bg-elevated)]/90 px-3 text-[var(--ios-secondary)] shadow-sm ring-1 ring-[var(--ios-separator)]"
               aria-label="Жагсаалт шинэчлэх"
               title="Жагсаалт шинэчлэх"
             >
@@ -982,8 +982,8 @@ function WorkHubInner() {
                 }}
                 className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-bold ${
                   sort === s.id
-                    ? 'bg-[rgba(255,69,0,0.12)] text-[#ff4500]'
-                    : 'bg-white text-[#6b7280] ring-1 ring-black/[0.06]'
+                    ? 'bg-[rgba(255,69,0,0.16)] text-[var(--ios-brand)]'
+                    : 'bg-[var(--ios-bg-elevated)] text-[var(--ios-secondary)] ring-1 ring-[var(--ios-separator)]'
                 }`}
               >
                 {s.label}
@@ -992,19 +992,19 @@ function WorkHubInner() {
           </div>
 
           {!online ? (
-            <div className="rounded-2xl border border-dashed border-black/[0.1] bg-white/70 px-4 py-12 text-center">
+            <div className="rounded-2xl border border-dashed border-[var(--ios-separator)] bg-[var(--ios-bg-elevated)]/70 px-4 py-12 text-center">
               <p className="text-[16px] font-bold">Оффлайн горим</p>
-              <p className="mt-1 text-[13px] text-[#6b7280]">Онлайн болгож бараа хүлээнэ үү.</p>
+              <p className="mt-1 text-[13px] text-[var(--ios-secondary)]">Онлайн болгож бараа хүлээнэ үү.</p>
             </div>
           ) : loadingReady ? (
             <div className="flex justify-center py-12">
               <div className="ios-spinner" />
             </div>
           ) : sortedReady.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-black/[0.1] bg-white/70 px-4 py-12 text-center">
-              <Package className="mx-auto h-9 w-9 text-[#d1d5db]" />
+            <div className="rounded-2xl border border-dashed border-[var(--ios-separator)] bg-[var(--ios-bg-elevated)]/70 px-4 py-12 text-center">
+              <Package className="mx-auto h-9 w-9 text-[var(--ios-tertiary)]" />
               <p className="mt-3 text-[16px] font-bold">Бэлэн бараа алга</p>
-              <p className="mt-1.5 text-[13px] text-[#6b7280]">
+              <p className="mt-1.5 text-[13px] text-[var(--ios-secondary)]">
                 Админ хүргэлтэд гаргахад энд харагдана.
               </p>
             </div>
@@ -1041,10 +1041,10 @@ function WorkHubInner() {
               <div className="ios-spinner" />
             </div>
           ) : mine.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-black/[0.1] bg-white/70 px-4 py-12 text-center">
-              <Package className="mx-auto h-9 w-9 text-[#d1d5db]" />
+            <div className="rounded-2xl border border-dashed border-[var(--ios-separator)] bg-[var(--ios-bg-elevated)]/70 px-4 py-12 text-center">
+              <Package className="mx-auto h-9 w-9 text-[var(--ios-tertiary)]" />
               <p className="mt-3 text-[16px] font-bold">Авсан хүргэлт алга</p>
-              <p className="mt-1.5 text-[13px] text-[#6b7280]">
+              <p className="mt-1.5 text-[13px] text-[var(--ios-secondary)]">
                 Бэлэн бараанаас хүлээн авна уу.
               </p>
               <button
@@ -1097,7 +1097,7 @@ function WorkHubInner() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[120] flex items-end justify-center bg-black/45 px-3"
+            className="dl-fixed-overlay fixed inset-0 z-[120] flex items-end justify-center bg-black/45 px-3"
             style={{ paddingBottom: 'max(24px, env(safe-area-inset-bottom))' }}
             onClick={() => setRejectTarget(null)}
           >

@@ -15,6 +15,8 @@ type Notification = {
   isRead: boolean;
   createdAt: string;
   link?: string;
+  type?: string;
+  orderId?: string;
 };
 
 export default function NotificationsPage() {
@@ -42,14 +44,43 @@ export default function NotificationsPage() {
     fetchAll();
   }, [isSignedIn, fetchAll, router]);
 
-  const markRead = async (id: string, link?: string) => {
-    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, isRead: true } : n)));
+  const resolveLink = (n: Notification) => {
+    if (n.link && typeof n.link === 'string' && n.link.trim()) {
+      if (n.type === 'delivery_chat' && !n.link.includes('chat=')) {
+        return `${n.link}${n.link.includes('?') ? '&' : '?'}chat=1`;
+      }
+      return n.link;
+    }
+    if (n.type === 'delivery_chat' && n.orderId) {
+      return `/active/${n.orderId}?chat=1`;
+    }
+    return null;
+  };
+
+  const markRead = async (n: Notification) => {
+    setNotifications((prev) => prev.map((x) => (x.id === n.id ? { ...x, isRead: true } : x)));
     await fetch('/api/notifications', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ notificationId: id }),
+      body: JSON.stringify({ notificationId: n.id }),
     }).catch(console.error);
-    if (link) router.push(link);
+
+    const link = resolveLink(n);
+    if (!link) return;
+
+    try {
+      const target = new URL(link, window.location.origin);
+      const samePage = target.pathname === window.location.pathname;
+      if (samePage && (n.type === 'delivery_chat' || target.searchParams.get('chat') === '1')) {
+        const { openDeliveryChat } = await import('@/components/delivery/DeliveryContactBar');
+        openDeliveryChat(n.orderId || target.pathname.split('/').pop());
+        router.replace(link);
+        return;
+      }
+    } catch {
+      /* fall through */
+    }
+    router.push(link);
   };
 
   if (!isSignedIn) return <IOSSpinnerScreen />;
@@ -57,17 +88,19 @@ export default function NotificationsPage() {
   return (
     <IOSScreen className="pb-10">
       <div
-        className="sticky top-0 z-40 flex items-center gap-2 border-b border-black/[0.05] bg-white/95 px-3 py-2.5 backdrop-blur-sm"
+        className="sticky top-0 z-40 flex items-center gap-2 border-b border-[var(--ios-separator)] bg-[var(--ios-bg-elevated)]/95 px-3 py-2.5 backdrop-blur-sm"
         style={{ paddingTop: 'max(8px, env(safe-area-inset-top))' }}
       >
         <button
           type="button"
           onClick={() => router.back()}
-          className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--ios-brand)] active:bg-black/[0.04]"
+          className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--ios-brand)] active:bg-black/[0.04] dark:active:bg-white/[0.08]"
         >
           <ChevronLeft className="h-6 w-6" strokeWidth={2} />
         </button>
-        <h1 className="flex-1 text-center text-[17px] font-bold pr-10">Мэдэгдэл</h1>
+        <h1 className="flex-1 pr-10 text-center text-[17px] font-bold text-[var(--ios-label)]">
+          Мэдэгдэл
+        </h1>
       </div>
 
       <div className="mt-4 space-y-3 px-4">
@@ -87,7 +120,7 @@ export default function NotificationsPage() {
             <button
               key={n.id}
               type="button"
-              onClick={() => markRead(n.id, n.link)}
+              onClick={() => markRead(n)}
               className={`dl-card w-full p-4 text-left transition-transform active:scale-[0.99] ${
                 !n.isRead ? 'ring-2 ring-[rgba(255,69,0,0.18)]' : ''
               }`}

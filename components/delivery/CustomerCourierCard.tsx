@@ -64,10 +64,12 @@ export function CustomerCourierPanel({
   orderId,
   courier,
   statusLabel,
+  autoOpenChat = false,
 }: {
   orderId: string;
   courier: CustomerCourierInfo | null | undefined;
   statusLabel?: string;
+  autoOpenChat?: boolean;
 }) {
   if (!courier) {
     return (
@@ -116,6 +118,7 @@ export function CustomerCourierPanel({
           peerPhone={courier.phone}
           peerRoleLabel="Хүргэгч"
           avatarLetter={(courier.name || 'Х').slice(0, 1)}
+          autoOpen={autoOpenChat}
         />
       </div>
 

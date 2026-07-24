@@ -43,8 +43,14 @@ export async function GET(req: Request) {
             .toArray();
 
         const mappedNotifications = notifications.map(n => ({
-            ...n,
             id: n._id.toString(),
+            userId: n.userId,
+            title: n.title,
+            message: n.message,
+            type: n.type || null,
+            link: n.link || null,
+            orderId: n.orderId || null,
+            createdAt: n.createdAt,
             isRead: n.userId === 'all' ? (n.readBy?.includes(userId) || false) : n.isRead
         }));
 

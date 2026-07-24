@@ -90,58 +90,103 @@ export default function DeliveryAdminDashboard() {
 
   const cards = [
     {
-      label: 'Гаргах хүлээгдэж буй',
+      label: 'Гаргах',
       value: k?.awaitingRelease ?? '—',
-      hint: 'Дэлгүүрийн баталгаажсан · тээвэр сонгоно',
+      hint: 'Тээвэр сонгоно',
       icon: Package,
       color: 'from-[#FF7A45] to-[#FF4500]',
       href: '/delivery/admin/orders',
     },
     {
-      label: 'Хүргэгчийн жагсаалт',
+      label: 'Бэлэн',
       value: k?.readyQueue ?? '—',
-      hint: `${k?.activeDeliveries ?? 0} идэвхтэй хүргэлт`,
+      hint: `${k?.activeDeliveries ?? 0} идэвхтэй`,
       icon: Truck,
       color: 'from-[#34d7cf] to-[#00c7be]',
       href: '/delivery/admin/orders',
     },
     {
-      label: 'Хүргэгч онлайн',
+      label: 'Онлайн',
       value: k?.couriersOnline ?? '—',
-      hint: `${k?.couriersOnDelivery ?? 0} замд · ${k?.couriersTotal ?? 0} нийт`,
+      hint: `${k?.couriersOnDelivery ?? 0} замд`,
       icon: Bike,
       color: 'from-[#5BC4EF] to-[#007AFF]',
       href: '/delivery/admin/live',
     },
     {
-      label: '7 хоногийн ашиг',
+      label: 'Ашиг',
       value: p ? money(p.weekProfit) : '—',
-      hint: p ? `Орлого ${money(p.weekShippingFees)}` : '…',
+      hint: '7 хоног',
       icon: Wallet,
       color: 'from-[#7B79F0] to-[#5856D6]',
       href: '/delivery/admin/analytics',
     },
   ];
 
-  const shortcuts = [
+  const quickActions = [
+    {
+      href: '/delivery/admin/orders',
+      label: 'Хүргэлт гаргах',
+      desc: 'Release · queue',
+      icon: Package,
+      tone: 'brand' as const,
+    },
     {
       href: '/delivery/admin/live',
       label: 'Live хяналт',
-      desc: 'Том map · хүргэгч · захиалга',
+      desc: 'Map · GPS',
+      icon: Truck,
+      tone: 'dark' as const,
     },
-    { href: '/delivery/admin/orders', label: 'Хүргэлт гаргах', desc: 'Queue · release · manual' },
-    { href: '/delivery/admin/couriers', label: 'Хүргэгчид', desc: 'Бүртгэл · статус' },
-    { href: '/delivery/admin/analytics', label: 'Статистик', desc: 'Ашиг · эзлэхүүн' },
+    {
+      href: '/delivery/admin/couriers',
+      label: 'Хүргэгчид',
+      desc: 'Бүртгэл',
+      icon: Bike,
+      tone: 'soft' as const,
+    },
+    {
+      href: '/delivery/admin/analytics',
+      label: 'Тайлан',
+      desc: 'Ашиг',
+      icon: TrendingUp,
+      tone: 'soft' as const,
+    },
   ];
 
   return (
-    <div className="px-4 py-5 lg:px-8 lg:py-8">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="px-3.5 pb-4 pt-3 sm:px-4 lg:px-8 lg:py-8">
+      {/* Mobile hero */}
+      <div className="lg:hidden">
+        <p className="text-[12px] font-bold text-[var(--ios-brand)]">Сайн байна уу</p>
+        <h1 className="mt-0.5 text-[26px] font-bold tracking-tight text-[#0f172a]">
+          Админ самбар
+        </h1>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <Link
+            href="/delivery/admin/orders"
+            className="flex h-12 items-center justify-center gap-1.5 rounded-[14px] bg-[var(--ios-brand)] text-[13px] font-bold text-white shadow-[0_8px_20px_rgba(255,69,0,0.25)]"
+          >
+            <Package className="h-4 w-4" />
+            Гаргах
+          </Link>
+          <Link
+            href="/delivery/admin/live"
+            className="flex h-12 items-center justify-center gap-1.5 rounded-[14px] bg-[#0f172a] text-[13px] font-bold text-white"
+          >
+            <Truck className="h-4 w-4" />
+            Live
+          </Link>
+        </div>
+      </div>
+
+      {/* Desktop header */}
+      <div className="hidden flex-wrap items-end justify-between gap-3 lg:flex">
         <div>
-          <p className="text-[12px] font-semibold text-[var(--ios-brand)]">Operations Center</p>
+          <p className="text-[12px] font-semibold text-[var(--ios-brand)]">Админ панел</p>
           <h1 className="mt-1 text-[32px] font-bold tracking-tight text-black">Самбар</h1>
           <p className="mt-1 text-[14px] text-[var(--ios-secondary)]">
-            Хэн хаана ямар бараа хүргэж байгааг live map-аар хянана
+            Үйл ажиллагаа · хүмүүс · тайлан — нэг дороос
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -153,10 +198,10 @@ export default function DeliveryAdminDashboard() {
             Live map
           </Link>
           <Link
-            href="/delivery/admin/couriers"
+            href="/delivery/admin/orders"
             className="inline-flex h-11 items-center gap-2 rounded-[14px] bg-[var(--ios-brand)] px-4 text-[14px] font-semibold text-white shadow-md"
           >
-            + Хүргэгч үүсгэх
+            Хүргэлт гаргах
           </Link>
         </div>
       </div>
@@ -167,42 +212,96 @@ export default function DeliveryAdminDashboard() {
         </div>
       ) : (
         <>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <p className="mb-2 mt-4 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--ios-tertiary)] lg:mt-6">
+            Өнөөдрийн тойм
+          </p>
+          <div className="grid grid-cols-2 gap-2.5 xl:grid-cols-4">
             {cards.map((c, i) => {
               const Icon = c.icon;
               return (
                 <motion.div
                   key={c.label}
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.05 }}
+                  transition={{ delay: i * 0.04 }}
                 >
-                  <Link href={c.href} className="dl-card block p-4 transition hover:ring-2 hover:ring-[rgba(255,69,0,0.2)]">
-                    <div className="flex items-start justify-between">
-                      <p className="text-[12px] font-semibold text-[var(--ios-secondary)]">{c.label}</p>
+                  <Link
+                    href={c.href}
+                    className="dl-card block p-3.5 transition active:scale-[0.98] sm:p-4"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-[11px] font-semibold text-[var(--ios-secondary)] sm:text-[12px]">
+                        {c.label}
+                      </p>
                       <div
-                        className={`flex h-9 w-9 items-center justify-center rounded-[12px] bg-gradient-to-br ${c.color} text-white`}
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-gradient-to-br ${c.color} text-white sm:h-9 sm:w-9 sm:rounded-[12px]`}
                       >
-                        <Icon className="h-4 w-4" />
+                        <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       </div>
                     </div>
-                    <p className="mt-3 text-[28px] font-bold tracking-tight text-black">{c.value}</p>
-                    <p className="mt-1 text-[12px] text-[var(--ios-secondary)]">{c.hint}</p>
+                    <p className="mt-2.5 text-[22px] font-bold tracking-tight text-black sm:mt-3 sm:text-[28px]">
+                      {c.value}
+                    </p>
+                    <p className="mt-1 truncate text-[11px] text-[var(--ios-secondary)] sm:text-[12px]">
+                      {c.hint}
+                    </p>
                   </Link>
                 </motion.div>
               );
             })}
           </div>
 
-          <div className="mt-5 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-            <div className="dl-card p-5">
+          {/* Mobile quick grid */}
+          <div className="mt-4 grid grid-cols-2 gap-2 lg:hidden">
+            {quickActions.map((a) => {
+              const Icon = a.icon;
+              return (
+                <Link
+                  key={a.href}
+                  href={a.href}
+                  className={`flex items-center gap-2.5 rounded-[16px] px-3 py-3 active:scale-[0.98] ${
+                    a.tone === 'brand'
+                      ? 'bg-[rgba(255,69,0,0.1)]'
+                      : a.tone === 'dark'
+                        ? 'bg-[#0f172a] text-white'
+                        : 'dl-card !rounded-[16px]'
+                  }`}
+                >
+                  <div
+                    className={`flex h-9 w-9 items-center justify-center rounded-[11px] ${
+                      a.tone === 'brand'
+                        ? 'bg-[var(--ios-brand)] text-white'
+                        : a.tone === 'dark'
+                          ? 'bg-white/12 text-white'
+                          : 'bg-[rgba(255,69,0,0.1)] text-[var(--ios-brand)]'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-[13px] font-bold">{a.label}</p>
+                    <p
+                      className={`truncate text-[10px] font-medium ${
+                        a.tone === 'dark' ? 'text-white/50' : 'text-[var(--ios-secondary)]'
+                      }`}
+                    >
+                      {a.desc}
+                    </p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="mt-4 grid gap-3 lg:mt-5 lg:grid-cols-[1.4fr_1fr] lg:gap-4">
+            <div className="dl-card p-4 sm:p-5">
               <div className="flex items-center gap-2">
                 <TrendingUp className="h-4 w-4 text-[var(--ios-brand)]" />
                 <p className="text-[14px] font-bold">7 хоногийн эзлэхүүн</p>
               </div>
-              <div className="mt-6 flex h-36 items-end gap-2.5">
+              <div className="mt-5 flex h-28 items-end gap-1.5 sm:mt-6 sm:h-36 sm:gap-2.5">
                 {bars.map((h, i) => (
-                  <div key={i} className="flex flex-1 flex-col items-center gap-2">
+                  <div key={i} className="flex flex-1 flex-col items-center gap-1.5 sm:gap-2">
                     <motion.div
                       initial={{ scaleY: 0 }}
                       animate={{ scaleY: 1 }}
@@ -210,7 +309,7 @@ export default function DeliveryAdminDashboard() {
                       className="origin-bottom w-full rounded-t-md bg-gradient-to-t from-[#FF4500] to-[#FF9F0A]"
                       style={{ height: `${Math.max(8, (h / maxBar) * 100)}%` }}
                     />
-                    <span className="text-[10px] font-semibold text-[var(--ios-secondary)]">
+                    <span className="text-[9px] font-semibold text-[var(--ios-secondary)] sm:text-[10px]">
                       {['Да', 'Мя', 'Лх', 'Пү', 'Ба', 'Бя', 'Ня'][i]}
                     </span>
                   </div>
@@ -218,49 +317,107 @@ export default function DeliveryAdminDashboard() {
               </div>
             </div>
 
-            <div className="dl-card p-5">
+            <div className="dl-card p-4 sm:p-5">
               <p className="text-[14px] font-bold">Ашиг (7 хоног)</p>
-              <dl className="mt-4 space-y-3 text-[13px]">
-                <div className="flex justify-between">
+              <dl className="mt-3 space-y-2.5 text-[13px] sm:mt-4 sm:space-y-3">
+                <div className="flex justify-between gap-2">
                   <dt className="text-[var(--ios-secondary)]">GMV</dt>
-                  <dd className="font-semibold">{money(p?.weekRevenue || 0)}</dd>
+                  <dd className="font-semibold tabular-nums">{money(p?.weekRevenue || 0)}</dd>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-2">
                   <dt className="text-[var(--ios-secondary)]">Хүргэлтийн орлого</dt>
-                  <dd className="font-semibold">{money(p?.weekShippingFees || 0)}</dd>
+                  <dd className="font-semibold tabular-nums">
+                    {money(p?.weekShippingFees || 0)}
+                  </dd>
                 </div>
-                <div className="flex justify-between">
-                  <dt className="text-[var(--ios-secondary)]">Хүргэгчид (тооцоо)</dt>
-                  <dd className="font-semibold text-[var(--ios-red)]">
+                <div className="flex justify-between gap-2">
+                  <dt className="text-[var(--ios-secondary)]">Хүргэгчид</dt>
+                  <dd className="font-semibold tabular-nums text-[var(--ios-red)]">
                     −{money(p?.weekCourierPayout || 0)}
                   </dd>
                 </div>
-                <div className="flex justify-between border-t border-black/[0.06] pt-3">
+                <div className="flex justify-between gap-2 border-t border-black/[0.06] pt-2.5 sm:pt-3">
                   <dt className="font-bold">Цэвэр ашиг</dt>
-                  <dd className="text-[18px] font-bold text-[var(--ios-green)]">
+                  <dd className="text-[17px] font-bold tabular-nums text-[var(--ios-green)] sm:text-[18px]">
                     {money(p?.weekProfit || 0)}
                   </dd>
                 </div>
               </dl>
               <Link
                 href="/delivery/admin/analytics"
-                className="mt-4 inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--ios-brand)]"
+                className="mt-3 inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--ios-brand)] sm:mt-4"
               >
                 Дэлгэрэнгүй <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           </div>
 
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {shortcuts.map((s) => (
-              <Link
-                key={s.href}
-                href={s.href}
-                className="dl-card p-4 transition hover:ring-2 hover:ring-[rgba(255,69,0,0.2)]"
-              >
-                <p className="text-[15px] font-bold text-black">{s.label}</p>
-                <p className="mt-1 text-[12px] text-[var(--ios-secondary)]">{s.desc}</p>
-              </Link>
+          {/* Desktop grouped shortcuts */}
+          <div className="mt-8 hidden space-y-5 lg:block">
+            {[
+              {
+                title: 'Үйл ажиллагаа',
+                items: [
+                  {
+                    href: '/delivery/admin/orders',
+                    label: 'Хүргэлт гаргах',
+                    desc: 'Дэлгүүрийн захиалга · тээвэр сонгох · release',
+                  },
+                  {
+                    href: '/delivery/admin/live',
+                    label: 'Live хяналт',
+                    desc: 'Том map · хүргэгчийн байршил · идэвхтэй хүргэлт',
+                  },
+                ],
+              },
+              {
+                title: 'Хүмүүс',
+                items: [
+                  {
+                    href: '/delivery/admin/couriers',
+                    label: 'Хүргэгчид',
+                    desc: 'Шинэ хүргэгч · онлайн статус · бүртгэл',
+                  },
+                ],
+              },
+              {
+                title: 'Харилцаа · тайлан',
+                items: [
+                  {
+                    href: '/delivery/admin/notify',
+                    label: 'Мэдэгдэл',
+                    desc: 'Push мэдэгдэл илгээх',
+                  },
+                  {
+                    href: '/delivery/admin/analytics',
+                    label: 'Ашиг / статистик',
+                    desc: 'Орлого · эзлэхүүн · тайлан',
+                  },
+                ],
+              },
+            ].map((group) => (
+              <section key={group.title}>
+                <p className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--ios-tertiary)]">
+                  {group.title}
+                </p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {group.items.map((s) => (
+                    <Link
+                      key={s.href}
+                      href={s.href}
+                      className="dl-card flex items-center justify-between gap-3 p-4 transition hover:ring-2 hover:ring-[rgba(255,69,0,0.2)]"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-[15px] font-bold text-black">{s.label}</p>
+                        <p className="mt-1 text-[12px] leading-snug text-[var(--ios-secondary)]">
+                          {s.desc}
+                        </p>
+                      </div>
+                      <ArrowRight className="h-4 w-4 shrink-0 text-[var(--ios-tertiary)]" />
+                    </Link>
+                  ))}
+                </div>
+              </section>
             ))}
           </div>
         </>

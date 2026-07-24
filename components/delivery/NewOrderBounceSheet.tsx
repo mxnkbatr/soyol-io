@@ -84,7 +84,7 @@ export default function NewOrderBounceSheet({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
-      className="fixed inset-0 z-[130] flex items-end justify-center px-3"
+      className="dl-fixed-overlay fixed inset-0 z-[130] flex items-end justify-center px-3"
       style={{
         paddingBottom: 'max(88px, calc(env(safe-area-inset-bottom) + 72px))',
         background: 'rgba(15, 23, 42, 0.48)',
@@ -117,7 +117,7 @@ export default function NewOrderBounceSheet({
         <div className="h-1.5 w-full bg-gradient-to-r from-[#ff6a33] via-[#ff4500] to-[#ff8a5c]" />
 
         <div className="px-5 pb-4 pt-4">
-          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-black/10" />
+          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[var(--ios-separator)]" />
 
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
@@ -125,7 +125,7 @@ export default function NewOrderBounceSheet({
                 initial={{ opacity: 0, x: -8 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.12 }}
-                className="text-[13px] font-bold text-[#ff4500]"
+                className="text-[13px] font-bold text-[var(--ios-brand)]"
               >
                 Шинэ захиалга
               </motion.p>
@@ -133,12 +133,12 @@ export default function NewOrderBounceSheet({
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.18, type: 'spring', stiffness: 380, damping: 20 }}
-                className="mt-1 text-[28px] font-extrabold tracking-tight text-[#0f172a]"
+                className="mt-1 text-[28px] font-extrabold tracking-tight text-[var(--ios-label)]"
               >
                 {order.code}
               </motion.p>
               {order.district && (
-                <span className="mt-2 inline-flex rounded-full bg-[#f1f5f9] px-2.5 py-1 text-[11px] font-bold text-[#475569]">
+                <span className="mt-2 inline-flex rounded-full bg-[var(--ios-fill)] px-2.5 py-1 text-[11px] font-bold text-[var(--ios-secondary)]">
                   {order.district}
                 </span>
               )}
@@ -151,7 +151,7 @@ export default function NewOrderBounceSheet({
                   triggerHaptic();
                   onReject();
                 }}
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-[#f1f5f9] text-[#64748b]"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--ios-fill)] text-[var(--ios-secondary)]"
                 aria-label="Татгалзах"
               >
                 <X className="h-4 w-4" />
@@ -163,32 +163,32 @@ export default function NewOrderBounceSheet({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.22 }}
-            className="mt-4 grid grid-cols-3 overflow-hidden rounded-2xl bg-[#f8fafc]"
+            className="mt-4 grid grid-cols-3 overflow-hidden rounded-2xl bg-[var(--ios-fill-secondary)]"
           >
             <div className="flex flex-col items-center gap-0.5 px-2 py-3 text-center">
-              <Navigation className="h-3.5 w-3.5 text-[#ff4500]" />
-              <p className="text-[15px] font-extrabold tabular-nums text-[#0f172a]">
+              <Navigation className="h-3.5 w-3.5 text-[var(--ios-brand)]" />
+              <p className="text-[15px] font-extrabold tabular-nums text-[var(--ios-label)]">
                 {formatDistance(order.distanceM)}
               </p>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#94a3b8]">Зай</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--ios-tertiary)]">Зай</p>
             </div>
-            <div className="flex flex-col items-center gap-0.5 border-x border-black/[0.05] px-2 py-3 text-center">
-              <p className="text-[15px] font-extrabold tabular-nums text-[#0f172a]">
+            <div className="flex flex-col items-center gap-0.5 border-x border-[var(--ios-separator)] px-2 py-3 text-center">
+              <p className="text-[15px] font-extrabold tabular-nums text-[var(--ios-label)]">
                 {order.etaMin != null ? `~${order.etaMin} мин` : '—'}
               </p>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#94a3b8]">ETA</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--ios-tertiary)]">ETA</p>
             </div>
-            <div className="flex flex-col items-center gap-0.5 bg-[rgba(255,69,0,0.06)] px-2 py-3 text-center">
-              <p className="text-[15px] font-extrabold tabular-nums text-[#ff4500]">
+            <div className="flex flex-col items-center gap-0.5 bg-[rgba(255,69,0,0.1)] px-2 py-3 text-center">
+              <p className="text-[15px] font-extrabold tabular-nums text-[var(--ios-brand)]">
                 {formatMoneyMNT(pay)}
               </p>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#94a3b8]">Орлого</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--ios-tertiary)]">Орлого</p>
             </div>
           </motion.div>
 
           <div className="mt-3.5 flex items-start gap-2.5">
-            <MapPin className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#ff4500]" strokeWidth={2.4} />
-            <p className="text-[14px] font-medium leading-snug text-[#334155]">
+            <MapPin className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[var(--ios-brand)]" strokeWidth={2.4} />
+            <p className="text-[14px] font-medium leading-snug text-[var(--ios-secondary)]">
               {order.dropoffText || 'Хаяг байхгүй'}
             </p>
           </div>
@@ -205,7 +205,7 @@ export default function NewOrderBounceSheet({
                 triggerHaptic();
                 onReject();
               }}
-              className="flex h-12 items-center justify-center rounded-[14px] border border-black/[0.08] bg-white text-[#64748b]"
+              className="flex h-12 items-center justify-center rounded-[14px] border border-[var(--ios-separator)] bg-[var(--ios-fill)] text-[var(--ios-secondary)]"
               aria-label="Татгалзах"
             >
               <X className="h-5 w-5" />
@@ -229,7 +229,7 @@ export default function NewOrderBounceSheet({
               triggerHaptic();
               onLater();
             }}
-            className="mt-1 w-full py-2.5 text-center text-[14px] font-semibold text-[#64748b]"
+            className="mt-1 w-full py-2.5 text-center text-[14px] font-semibold text-[var(--ios-secondary)]"
           >
             Дараа үзэх
           </button>

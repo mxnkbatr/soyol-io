@@ -14,18 +14,30 @@ type ChatMsg = {
   mine: boolean;
 };
 
+export const OPEN_DELIVERY_CHAT_EVENT = 'open-delivery-chat';
+
+export function openDeliveryChat(orderId?: string) {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(
+    new CustomEvent(OPEN_DELIVERY_CHAT_EVENT, { detail: { orderId: orderId || null } })
+  );
+}
+
 export function DeliveryContactBar({
   orderId,
   peerName,
   peerPhone,
   peerRoleLabel = 'Хүргэгч',
   avatarLetter,
+  autoOpen = false,
 }: {
   orderId: string;
   peerName: string;
   peerPhone?: string | null;
   peerRoleLabel?: string;
   avatarLetter?: string;
+  /** Open chat sheet immediately (e.g. from notification ?chat=1) */
+  autoOpen?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMsg[]>([]);
@@ -47,6 +59,21 @@ export function DeliveryContactBar({
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (autoOpen) setOpen(true);
+  }, [autoOpen, orderId]);
+
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const detail = (e as CustomEvent<{ orderId?: string | null }>).detail;
+      if (!detail?.orderId || detail.orderId === orderId) {
+        setOpen(true);
+      }
+    };
+    window.addEventListener(OPEN_DELIVERY_CHAT_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_DELIVERY_CHAT_EVENT, onOpen);
+  }, [orderId]);
 
   useEffect(() => {
     if (!open) return;

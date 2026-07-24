@@ -16,6 +16,7 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { useNotificationCount } from '@/lib/hooks/useNotificationCount';
 import { triggerHaptic } from '@/lib/haptics';
+import ThemeToggle from '@/components/ThemeToggle';
 import '@/app/delivery/delivery.css';
 
 type Portal = 'customer' | 'courier' | 'admin';
@@ -77,7 +78,7 @@ function IconBtn({
   badge?: number;
 }) {
   const className =
-    'relative flex h-10 w-10 items-center justify-center rounded-full text-black active:bg-black/[0.06]';
+    'relative flex h-10 w-10 items-center justify-center rounded-full text-[var(--ios-label)] active:bg-black/[0.06] dark:active:bg-white/[0.08]';
   const inner = (
     <>
       {children}
@@ -176,10 +177,10 @@ export default function AppTopBar() {
             <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />
           </div>
           <div className="min-w-0 leading-tight">
-            <p className="truncate text-[15px] font-extrabold tracking-tight text-[#0f172a]">
+            <p className="truncate text-[15px] font-extrabold tracking-tight text-[var(--ios-label)]">
               Soyol <span className="text-[var(--ios-brand)]">Delivery</span>
             </p>
-            <p className="truncate text-[11px] font-semibold text-[#64748b]">{meta.label}</p>
+            <p className="truncate text-[11px] font-semibold text-[var(--ios-secondary)]">{meta.label}</p>
           </div>
         </Link>
 
@@ -200,7 +201,7 @@ export default function AppTopBar() {
             </IconBtn>
 
             {menuOpen && (
-              <div className="absolute right-0 top-[calc(100%+8px)] z-[100] w-[220px] overflow-hidden rounded-[18px] border border-black/[0.06] bg-white py-1.5 shadow-[0_16px_40px_rgba(15,23,42,0.18)]">
+              <div className="absolute right-0 top-[calc(100%+8px)] z-[100] w-[220px] overflow-hidden rounded-[18px] border border-[var(--ios-separator)] bg-[var(--ios-bg-elevated)] py-1.5 shadow-[0_16px_40px_rgba(15,23,42,0.18)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.5)]">
                 {portal === 'customer' && (
                   <>
                     <Link
@@ -254,14 +255,7 @@ export default function AppTopBar() {
                     <LayoutDashboard className="h-4 w-4 text-[#007AFF]" /> Админ
                   </Link>
                 )}
-                <div className="my-1 h-px bg-black/[0.06]" />
-                <Link
-                  href="/welcome"
-                  className="block px-3.5 py-2.5 text-[13px] font-semibold text-[var(--ios-secondary)] active:bg-black/[0.04]"
-                  onClick={() => setMenuOpen(false)}
-                >
-                  Үүрэг солих
-                </Link>
+                {/* Pure customers: no «Үүрэг солих» — only staff can switch portals */}
                 {!isCourier && isCustomer && (
                   <Link
                     href="/courier/register"
@@ -271,6 +265,14 @@ export default function AppTopBar() {
                     Хүргэгч болох
                   </Link>
                 )}
+                <div className="my-1 h-px bg-[var(--ios-separator)]" />
+                <div className="flex items-center justify-between gap-2 px-3.5 py-2.5">
+                  <span className="text-[13px] font-semibold text-[var(--ios-label)]">
+                    Харанхуй горим
+                  </span>
+                  <ThemeToggle variant="switch" />
+                </div>
+                <div className="my-1 h-px bg-[var(--ios-separator)]" />
                 <button
                   type="button"
                   className="block w-full px-3.5 py-2.5 text-left text-[13px] font-semibold text-[var(--ios-red)] active:bg-black/[0.04]"

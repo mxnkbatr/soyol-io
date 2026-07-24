@@ -138,60 +138,76 @@ export async function POST(
     const bonus = Number(order.courierBonus) || 0;
     const earn = payout + tip + bonus;
 
-    const couriers = await getCollection('couriers');
+    // Always credit the assigned courier (not the admin who may complete)
+    const courierUserId =
+      order.courierId != null && String(order.courierId).length > 0
+        ? String(order.courierId)
+        : role === 'courier'
+          ? String(userId)
+          : null;
 
-    // Keep ON_DELIVERY if batch siblings still active
-    const remaining = await orders.countDocuments({
-      courierId: String(userId),
-      status: { $in: ['confirmed', 'processing', 'shipped'] },
-      _id: { $ne: orderId },
-    });
+    if (courierUserId) {
+      const couriers = await getCollection('couriers');
 
-    const nextActive =
-      remaining > 0
-        ? await orders.findOne(
-            {
-              courierId: String(userId),
-              status: { $in: ['confirmed', 'processing', 'shipped'] },
-              _id: { $ne: orderId },
-            },
-            { sort: { courierAcceptedAt: 1 } }
-          )
-        : null;
+      // Keep ON_DELIVERY if batch siblings still active
+      const remaining = await orders.countDocuments({
+        courierId: courierUserId,
+        status: { $in: ['confirmed', 'processing', 'shipped'] },
+        _id: { $ne: orderId },
+      });
 
-    const courierUpdate =
-      remaining > 0
-        ? {
-            $set: {
-              status: 'ON_DELIVERY',
-              activeOrderId: nextActive?._id || null,
-              updatedAt: now,
-            },
-            $inc: {
-              totalDeliveries: 1,
-              totalEarnings: earn,
-              totalTips: tip,
-              totalBonus: bonus,
-            },
-          }
-        : {
-            $set: {
-              status: 'ONLINE',
-              activeOrderId: null,
-              batchOrderIds: [],
-              updatedAt: now,
-            },
-            $inc: {
-              totalDeliveries: 1,
-              totalEarnings: earn,
-              totalTips: tip,
-              totalBonus: bonus,
-            },
-          };
+      const nextActive =
+        remaining > 0
+          ? await orders.findOne(
+              {
+                courierId: courierUserId,
+                status: { $in: ['confirmed', 'processing', 'shipped'] },
+                _id: { $ne: orderId },
+              },
+              { sort: { courierAcceptedAt: 1 } }
+            )
+          : null;
 
-    let ur = await couriers.updateOne({ userId: new ObjectId(userId) }, courierUpdate);
-    if (ur.matchedCount === 0) {
-      await couriers.updateOne({ userId }, courierUpdate);
+      const courierUpdate =
+        remaining > 0
+          ? {
+              $set: {
+                status: 'ON_DELIVERY',
+                activeOrderId: nextActive?._id || null,
+                updatedAt: now,
+              },
+              $inc: {
+                totalDeliveries: 1,
+                totalEarnings: earn,
+                totalTips: tip,
+                totalBonus: bonus,
+              },
+            }
+          : {
+              $set: {
+                status: 'ONLINE',
+                activeOrderId: null,
+                batchOrderIds: [],
+                updatedAt: now,
+              },
+              $inc: {
+                totalDeliveries: 1,
+                totalEarnings: earn,
+                totalTips: tip,
+                totalBonus: bonus,
+              },
+            };
+
+      let ur = { matchedCount: 0 };
+      if (ObjectId.isValid(courierUserId)) {
+        ur = await couriers.updateOne(
+          { userId: new ObjectId(courierUserId) },
+          courierUpdate
+        );
+      }
+      if (ur.matchedCount === 0) {
+        await couriers.updateOne({ userId: courierUserId }, courierUpdate);
+      }
     }
 
     notifyOrderStatusUpdate(id, 'delivered').catch(() => {});

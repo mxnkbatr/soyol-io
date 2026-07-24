@@ -72,6 +72,17 @@
   z-index: 1;
 }
 
+/*
+ * `.ios-canvas > *` is more specific than single-class fixed overlays,
+ * so it used to force `position: relative` on the live-map FAB — it then
+ * drifted over order cards and taps missed / hit the card underneath.
+ */
+.ios-canvas > .live-map-fab,
+.ios-canvas > .live-map-sheet,
+.ios-canvas > .dl-fixed-overlay {
+  position: fixed !important;
+}
+
 /* Shared polished card */
 .dl-card {
   background: #fff;
@@ -143,6 +154,117 @@
 .dl-cta:active {
   background: #d93a00;
   transform: scale(0.98);
+}
+
+/* Customer OTP / live / timeline */
+.dl-otp-card {
+  overflow: hidden;
+  border-radius: 24px;
+  background: linear-gradient(145deg, #111827 0%, #1f2937 55%, #0f172a 100%);
+  padding: 1.25rem;
+  color: #fff;
+  box-shadow: 0 16px 40px rgba(17, 24, 39, 0.25);
+}
+
+.dl-live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #16a34a;
+  box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.55);
+  animation: dl-live-pulse 1.6s ease-out infinite;
+}
+
+.dl-live-dot-on-dark {
+  background: #4ade80;
+  box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.55);
+}
+
+@keyframes dl-live-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(22, 163, 74, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0);
+  }
+}
+
+.dl-track-map-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 1rem;
+  background:
+    linear-gradient(120deg, rgba(2, 132, 199, 0.92), rgba(255, 69, 0, 0.85)),
+    #0284c7;
+}
+
+.dl-timeline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+}
+
+.dl-timeline-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+}
+
+.dl-timeline-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  border: 2px solid #cbd5e1;
+  z-index: 1;
+}
+
+.dl-timeline-dot.is-done {
+  background: #ff4500;
+  border-color: #ff4500;
+}
+
+.dl-timeline-dot.is-current {
+  box-shadow: 0 0 0 4px rgba(255, 69, 0, 0.18);
+}
+
+.dl-timeline-line {
+  position: absolute;
+  top: 5px;
+  left: calc(50% + 8px);
+  width: calc(100% - 16px);
+  height: 2px;
+  background: #e2e8f0;
+}
+
+.dl-timeline-line.is-done {
+  background: #ff4500;
+}
+
+.dl-timeline-label {
+  margin-top: 0.55rem;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #94a3b8;
+}
+
+.dl-timeline-label.is-done {
+  color: #0f172a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dl-live-dot {
+    animation: none;
+  }
 }
 
 /* Courier work hub — clean segmented control */
@@ -744,6 +866,14 @@
   padding: 2px;
 }
 
+/* Preview map must not steal taps from the wrapping open-map button */
+.ios-map-wrap .mapboxgl-map,
+.ios-map-wrap .mapboxgl-canvas-container,
+.ios-map-wrap .mapboxgl-canvas,
+.ios-map-wrap .mapboxgl-control-container {
+  pointer-events: none !important;
+}
+
 /* ── Mapbox delivery card — modern / colorful ── */
 .delivery-map-card {
   position: relative;
@@ -772,6 +902,32 @@
   height: 100%;
   font-family: inherit;
   background: #e8eef5;
+}
+
+.delivery-map-card--dark,
+html.dark .delivery-map-card {
+  border-color: rgba(148, 163, 184, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 12px 32px rgba(0, 0, 0, 0.35);
+  /* Bright street basemap — light canvas under map tiles */
+  background: #e8eef5;
+}
+
+.delivery-map-card--dark .mapboxgl-map,
+html.dark .delivery-map-card .mapboxgl-map {
+  background: #e8eef5;
+}
+
+/* Soft frame only — don’t darken the streets (kept readable) */
+html.dark .delivery-map-vignette {
+  background:
+    radial-gradient(120% 90% at 50% 120%, rgba(255, 69, 0, 0.06), transparent 50%),
+    linear-gradient(180deg, rgba(15, 23, 42, 0.04), transparent 22%, transparent 78%, rgba(15, 23, 42, 0.08));
+}
+
+html.dark .delivery-map-shine {
+  opacity: 0.35;
 }
 
 .delivery-map-vignette {
@@ -1491,12 +1647,13 @@ html.live-map-open .app-topbar {
   left: 50%;
   bottom: calc(104px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
-  z-index: 90;
+  z-index: 110;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 46px;
-  padding: 0 18px;
+  height: 48px;
+  min-width: 148px;
+  padding: 0 20px;
   border-radius: 999px;
   border: none;
   background: #111827;
@@ -1504,10 +1661,63 @@ html.live-map-open .app-topbar {
   font: 700 14px/1 Manrope, system-ui, sans-serif;
   letter-spacing: -0.02em;
   box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .live-map-fab:active {
   transform: translateX(-50%) scale(0.97);
+}
+
+/* Admin mobile tab bar */
+.admin-mobile-tabbar {
+  position: fixed;
+  left: 50%;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 100;
+  width: min(420px, calc(100% - 16px));
+  height: 64px;
+  padding: 5px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  box-shadow: 0 10px 32px rgba(15, 23, 42, 0.14);
+}
+
+.admin-mobile-tab {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 16px;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.admin-mobile-tab.is-active {
+  background: rgba(255, 69, 0, 0.1);
+  color: #ff4500;
+  font-weight: 800;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .admin-mobile-tabbar {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: #fff;
+  }
 }
 
 /* Extra space so FAB doesn't cover last cards / tab labels */
@@ -1588,6 +1798,13 @@ html.live-map-open .app-topbar {
 .auth-back:active {
   opacity: 0.7;
   transform: scale(0.96);
+}
+
+html.dark .auth-back {
+  background: #1a2130;
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #f8fafc;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 }
 
 .auth-panel {
@@ -1689,7 +1906,7 @@ html.live-map-open .app-topbar {
   width: 100%;
   padding: 16px 18px;
   border-radius: 22px;
-  background: var(--auth-ink);
+  background: #0f172a;
   color: #fff;
   text-decoration: none;
   transition: transform 0.12s;
@@ -1769,5 +1986,295 @@ html.live-map-open .app-topbar {
   box-shadow:
     0 4px 12px rgba(28, 25, 23, 0.06),
     0 24px 48px rgba(255, 69, 0, 0.18);
+}
+
+/* ═══════════════════════════════════════════
+   Dark mode — html.dark (ThemeProvider)
+   ═══════════════════════════════════════════ */
+html.dark .ios-root {
+  --ios-bg: #0b0e13;
+  --ios-bg-elevated: #151a22;
+  --ios-label: #f1f5f9;
+  --ios-secondary: #94a3b8;
+  --ios-tertiary: #64748b;
+  --ios-separator: rgba(148, 163, 184, 0.14);
+  --ios-fill: #1a2130;
+  --ios-fill-secondary: #12161e;
+  --ios-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --ios-shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.35), 0 16px 40px rgba(0, 0, 0, 0.45);
+  --ios-glass-border: rgba(255, 255, 255, 0.08);
+  --ios-glass-shine: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.02) 45%,
+    rgba(255, 255, 255, 0) 70%
+  );
+  color: var(--ios-label);
+  background: var(--ios-bg);
+}
+
+html.dark .ios-canvas {
+  background:
+    radial-gradient(90% 50% at 8% -8%, rgba(255, 69, 0, 0.16), transparent 55%),
+    radial-gradient(70% 40% at 100% 0%, rgba(2, 132, 199, 0.1), transparent 48%),
+    linear-gradient(180deg, #0e1219 0%, #0b0e13 48%, #090c11 100%);
+}
+
+html.dark .dl-card {
+  background: var(--ios-bg-elevated);
+  border-color: rgba(148, 163, 184, 0.12);
+}
+
+html.dark .dl-section-soft {
+  background: var(--ios-fill-secondary);
+}
+
+html.dark .dl-hub-tabs {
+  background: #1a2130;
+}
+
+html.dark .dl-hub-tab {
+  color: #94a3b8;
+}
+
+html.dark .dl-hub-tab-active {
+  background: #243044;
+  color: #f1f5f9;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+html.dark .dl-hub-tab-count {
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+}
+
+html.dark .ios-glass {
+  background: var(--ios-bg-elevated);
+  border-color: rgba(148, 163, 184, 0.12);
+}
+
+html.dark .ios-chrome {
+  background: rgba(15, 18, 26, 0.92) !important;
+  border-color: rgba(148, 163, 184, 0.12);
+}
+
+html.dark .ios-group {
+  background: var(--ios-bg-elevated);
+  border-color: rgba(148, 163, 184, 0.12);
+}
+
+html.dark .ios-btn-secondary {
+  background: var(--ios-bg-elevated);
+  border-color: rgba(148, 163, 184, 0.16);
+  color: var(--ios-label);
+}
+
+html.dark .ios-sheet {
+  background: #151a22;
+  border-color: rgba(148, 163, 184, 0.12);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 -16px 48px rgba(0, 0, 0, 0.45);
+}
+
+html.dark .ios-grabber {
+  background: rgba(148, 163, 184, 0.35);
+}
+
+html.dark .ios-tabbar-float {
+  background: rgba(21, 26, 34, 0.94);
+  border-color: rgba(148, 163, 184, 0.14);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+html.dark .ios-tab-item {
+  color: #64748b;
+}
+
+html.dark .ios-tab-item-active {
+  background: rgba(255, 69, 0, 0.16);
+  color: #ff6a33;
+}
+
+html.dark .admin-mobile-tabbar {
+  background: rgba(21, 26, 34, 0.96);
+  border-color: rgba(148, 163, 184, 0.14);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.5);
+}
+
+html.dark .admin-mobile-tab {
+  color: #64748b;
+}
+
+html.dark .admin-mobile-tab.is-active {
+  background: rgba(255, 69, 0, 0.16);
+  color: #ff6a33;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html.dark .admin-mobile-tabbar,
+  html.dark .ios-tabbar-float,
+  html.dark .ios-chrome {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: #151a22;
+  }
+}
+
+html.dark .dl-chip-green {
+  background: rgba(22, 163, 74, 0.2);
+  color: #4ade80;
+}
+
+html.dark .dl-chip-brand {
+  background: rgba(255, 69, 0, 0.2);
+  color: #ff8a4c;
+}
+
+html.dark .ios-badge-green {
+  background: rgba(48, 209, 88, 0.2);
+  color: #4ade80;
+}
+
+html.dark .auth-cream {
+  --auth-cream: #12161e;
+  --auth-cream-deep: #0b0e13;
+  --auth-cream-elevated: #1a2130;
+  --auth-ink: #f1f5f9;
+  --auth-muted: #94a3b8;
+  --auth-line: rgba(148, 163, 184, 0.14);
+  background:
+    radial-gradient(85% 55% at 12% -5%, rgba(255, 69, 0, 0.18), transparent 55%),
+    radial-gradient(70% 45% at 100% 8%, rgba(255, 106, 51, 0.12), transparent 50%),
+    linear-gradient(180deg, #151a22 0%, var(--auth-cream) 42%, var(--auth-cream-deep) 100%);
+}
+
+/* Role cards: light-on-light was unreadable in dark mode */
+html.dark .auth-btn-ghost {
+  background: var(--auth-cream-elevated);
+  border-color: var(--auth-line);
+  color: var(--auth-ink);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+html.dark .auth-btn-dark {
+  background: #ff4500;
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(255, 69, 0, 0.28);
+}
+
+html.dark .auth-btn-dark .text-white\/55,
+html.dark .auth-btn-dark [class*='text-white'] {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+html.dark .auth-segment {
+  background: var(--auth-cream-elevated);
+  border-color: var(--auth-line);
+  box-shadow: none;
+}
+
+html.dark .auth-panel {
+  background: var(--auth-cream-elevated);
+  border-color: var(--auth-line);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+}
+
+html.dark .auth-field input,
+html.dark .auth-field-icon input {
+  background: #12161e;
+  color: var(--auth-ink);
+  border-color: var(--auth-line);
+}
+
+html.dark .auth-hero-mark {
+  background: #1a2130;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.35),
+    0 24px 48px rgba(255, 69, 0, 0.22);
+}
+
+/* Courier order cards (work hub) */
+html.dark .dl-info-card {
+  background: var(--ios-bg-elevated);
+  border-color: rgba(148, 163, 184, 0.14);
+}
+
+html.dark .dl-info-card-featured {
+  border-color: rgba(255, 69, 0, 0.32);
+  box-shadow:
+    0 1px 2px rgba(255, 69, 0, 0.12),
+    0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+html.dark .dl-info-code {
+  color: var(--ios-label);
+}
+
+html.dark .dl-info-eta {
+  background: rgba(34, 197, 94, 0.2);
+  color: #4ade80;
+}
+
+html.dark .dl-info-row-text {
+  color: #cbd5e1;
+}
+
+html.dark .dl-info-row-icon-muted {
+  color: #64748b;
+}
+
+html.dark .dl-info-btn-ghost {
+  background: #1a2130;
+  border-color: rgba(148, 163, 184, 0.18);
+  color: var(--ios-label);
+}
+
+html.dark .dl-info-btn-dark {
+  background: #0f172a;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+html.dark .dl-metric-row {
+  background: #12161e;
+  border-color: rgba(148, 163, 184, 0.12);
+}
+
+html.dark .dl-metric-cell {
+  border-right-color: rgba(148, 163, 184, 0.12);
+}
+
+html.dark .dl-metric-cell:last-child {
+  background: linear-gradient(180deg, rgba(255, 122, 69, 0.18), rgba(255, 69, 0, 0.1));
+}
+
+html.dark .dl-metric-value {
+  color: var(--ios-label);
+}
+
+html.dark .dl-metric-label {
+  color: #64748b;
+}
+
+html.dark .dl-bounce-sheet,
+html.dark .dl-offer-card {
+  background: var(--ios-bg-elevated);
+  border-color: rgba(148, 163, 184, 0.14);
+  box-shadow:
+    0 0 0 1px rgba(255, 69, 0, 0.12),
+    0 24px 60px rgba(0, 0, 0, 0.5),
+    0 8px 24px rgba(255, 69, 0, 0.16);
+}
+
+/* Forms / inputs feel native in dark */
+html.dark .ios-root input,
+html.dark .ios-root textarea,
+html.dark .ios-root select {
+  color-scheme: dark;
+}
+
+html.dark .ios-root input::placeholder,
+html.dark .ios-root textarea::placeholder {
+  color: var(--ios-tertiary);
 }
 

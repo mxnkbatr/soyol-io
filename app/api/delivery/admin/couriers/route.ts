@@ -13,10 +13,16 @@ async function requireAdmin() {
   return { userId };
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const gate = await requireAdmin();
     if ('error' in gate && gate.error) return gate.error;
+
+    const { searchParams } = new URL(request.url);
+    const q = String(searchParams.get('q') || '')
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, '');
 
     const users = await getCollection('users');
     const couriers = await getCollection('couriers');
@@ -29,17 +35,20 @@ export async function GET() {
     const courierDocs = await couriers.find({}).toArray();
     const byUserId = new Map(courierDocs.map((c) => [c.userId?.toString?.() || String(c.userId), c]));
 
-    const list = courierUsers.map((u) => {
+    let list = courierUsers.map((u) => {
       const doc = byUserId.get(u._id.toString());
       return {
         id: u._id.toString(),
         name: u.name || 'Хүргэгч',
-        phone: u.phone,
+        phone: u.phone || '',
         status: doc?.status || 'OFFLINE',
         vehicleType: doc?.vehicleType || 'motorbike',
         zone: doc?.zone || 'Улаанбаатар',
         rating: doc?.rating ?? 5,
         totalDeliveries: doc?.totalDeliveries ?? 0,
+        totalEarnings: Number(doc?.totalEarnings) || 0,
+        totalTips: Number(doc?.totalTips) || 0,
+        totalBonus: Number(doc?.totalBonus) || 0,
         activeOrderId: doc?.activeOrderId || null,
         lastLocation:
           doc?.lastLocation?.lat != null
@@ -60,12 +69,15 @@ export async function GET() {
         list.push({
           id: uid,
           name: 'Хүргэгч',
-          phone: '—',
+          phone: '',
           status: doc.status || 'OFFLINE',
           vehicleType: doc.vehicleType || 'motorbike',
           zone: doc.zone || 'Улаанбаатар',
           rating: doc.rating ?? 5,
           totalDeliveries: doc.totalDeliveries ?? 0,
+          totalEarnings: Number(doc.totalEarnings) || 0,
+          totalTips: Number(doc.totalTips) || 0,
+          totalBonus: Number(doc.totalBonus) || 0,
           activeOrderId: doc.activeOrderId || null,
           lastLocation:
             doc.lastLocation?.lat != null
@@ -80,7 +92,22 @@ export async function GET() {
       }
     }
 
-    return NextResponse.json({ couriers: list });
+    if (q) {
+      list = list.filter((c) => {
+        const name = String(c.name || '')
+          .toLowerCase()
+          .replace(/\s+/g, '');
+        const phone = String(c.phone || '').replace(/\D/g, '');
+        const qDigits = q.replace(/\D/g, '');
+        return (
+          name.includes(q) ||
+          phone.includes(qDigits || q) ||
+          String(c.phone || '').toLowerCase().includes(q)
+        );
+      });
+    }
+
+    return NextResponse.json({ couriers: list, total: list.length });
   } catch (error) {
     console.error('[admin/couriers GET]', error);
     return NextResponse.json({ error: 'Failed to load couriers' }, { status: 500 });

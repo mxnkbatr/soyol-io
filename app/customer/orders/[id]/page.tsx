@@ -27,6 +27,13 @@ const STATUS_MN: Record<string, string> = {
   cancelled: 'Цуцлагдсан',
 };
 
+const TIMELINE = [
+  { key: 'confirmed', label: 'Баталгаажсан' },
+  { key: 'processing', label: 'Бэлтгэж байна' },
+  { key: 'shipped', label: 'Хүргэлтэнд' },
+  { key: 'delivered', label: 'Хүргэгдсэн' },
+] as const;
+
 type DetailOrder = {
   id: string;
   code: string;
@@ -35,10 +42,30 @@ type DetailOrder = {
   total?: number;
   paidAt?: string | null;
   deliveryOtp?: string | null;
-  shipping?: { text?: string; city?: string; district?: string; address?: string; street?: string };
-  items?: { name?: string; qty?: number; quantity?: number; image?: string | null; images?: string[] }[];
+  shipping?: {
+    text?: string;
+    city?: string;
+    district?: string;
+    address?: string;
+    street?: string;
+  };
+  items?: {
+    name?: string;
+    qty?: number;
+    quantity?: number;
+    image?: string | null;
+    images?: string[];
+  }[];
   courier?: CustomerCourierInfo | null;
 };
+
+function timelineIndex(status: string) {
+  const i = TIMELINE.findIndex((s) => s.key === status);
+  if (status === 'cancelled') return -1;
+  if (i >= 0) return i;
+  if (status === 'pending') return -1;
+  return 0;
+}
 
 export default function CustomerOrderDetailPage({
   params,
@@ -51,6 +78,17 @@ export default function CustomerOrderDetailPage({
   const [order, setOrder] = useState<DetailOrder | null>(null);
   const [otp, setOtp] = useState<string | null>(null);
   const [loadError, setLoadError] = useState(false);
+  const [openChat, setOpenChat] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (new URLSearchParams(window.location.search).get('chat') === '1') {
+        setOpenChat(true);
+      }
+    } catch {
+      /* ignore */
+    }
+  }, [id]);
 
   useEffect(() => {
     if (isLoading) return;
@@ -114,6 +152,8 @@ export default function CustomerOrderDetailPage({
       .join(', ');
   const canTrack = ['confirmed', 'processing', 'shipped'].includes(order.status);
   const items = order.items || [];
+  const step = timelineIndex(order.status);
+  const displayOtp = otp || order.deliveryOtp;
 
   return (
     <IOSScreen className="pb-28">
@@ -121,29 +161,71 @@ export default function CustomerOrderDetailPage({
         <IOSNavBack href="/customer" label="Миний бараа" />
       </div>
 
-      <div className="px-5 pb-3">
-        <h1 className="ios-large-title">{order.code || `#${id.slice(-6).toUpperCase()}`}</h1>
-        <div className="mt-2 flex flex-wrap items-center gap-2">
-          <span className="dl-chip dl-chip-green">
-            {order.statusLabel || STATUS_MN[order.status] || order.status}
-          </span>
-          {order.status !== 'delivered' && (
-            <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[var(--ios-green)]">
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              Төлбөр баталгаажсан
-            </span>
+      <div className="px-5 pb-2">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h1 className="ios-large-title !text-[30px]">
+              {order.code || `#${id.slice(-6).toUpperCase()}`}
+            </h1>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <span
+                className={
+                  order.status === 'shipped'
+                    ? 'dl-chip dl-chip-brand'
+                    : order.status === 'delivered'
+                      ? 'dl-chip dl-chip-cyan'
+                      : 'dl-chip dl-chip-green'
+                }
+              >
+                {order.statusLabel || STATUS_MN[order.status] || order.status}
+              </span>
+              {order.status === 'shipped' && <span className="dl-live-dot" aria-label="Live" />}
+            </div>
+          </div>
+          {order.total != null && (
+            <div className="dl-price-box shrink-0">
+              <p className="text-[11px] font-semibold text-[var(--ios-secondary)]">Дүн</p>
+              <p className="text-[18px] font-bold tabular-nums text-[var(--ios-brand)]">
+                ₮{Number(order.total).toLocaleString('mn-MN')}
+              </p>
+            </div>
           )}
         </div>
       </div>
 
-      {(otp || order.deliveryOtp) && order.status !== 'delivered' && (
-        <div className="mx-4 mb-4 overflow-hidden rounded-[24px] bg-gradient-to-br from-[#111827] to-[#1f2937] p-5 text-white shadow-[0_16px_40px_rgba(17,24,39,0.25)]">
+      {step >= 0 && (
+        <div className="dl-card mx-4 mb-4 p-4">
+          <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--ios-secondary)]">
+            Явц
+          </p>
+          <div className="dl-timeline mt-4">
+            {TIMELINE.map((s, i) => {
+              const done = i <= step;
+              const current = i === step;
+              return (
+                <div key={s.key} className="dl-timeline-step">
+                  <div
+                    className={`dl-timeline-dot ${done ? 'is-done' : ''} ${current ? 'is-current' : ''}`}
+                  />
+                  {i < TIMELINE.length - 1 && (
+                    <div className={`dl-timeline-line ${i < step ? 'is-done' : ''}`} />
+                  )}
+                  <p className={`dl-timeline-label ${done ? 'is-done' : ''}`}>{s.label}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {displayOtp && order.status !== 'delivered' && (
+        <div className="dl-otp-card mx-4 mb-4">
           <div className="flex items-center justify-center gap-2">
             <Shield className="h-4 w-4 text-[var(--ios-brand)]" />
             <p className="text-[12px] font-semibold text-white/55">Хүлээн авах 4 оронтой код</p>
           </div>
           <p className="mt-3 text-center text-[48px] font-bold tracking-[0.4em] tabular-nums">
-            {otp || order.deliveryOtp}
+            {displayOtp}
           </p>
           <p className="mt-2 text-center text-[13px] text-white/50">
             Хүргэгчид энэ кодыг хэлнэ үү — ингэснээр хүргэлт баталгаажна
@@ -165,11 +247,12 @@ export default function CustomerOrderDetailPage({
           orderId={id}
           courier={order.courier}
           statusLabel={order.statusLabel}
+          autoOpenChat={openChat}
         />
 
         <div className="dl-card p-4">
           <div className="flex items-start gap-3">
-            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[rgba(255,69,0,0.1)]">
+            <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[rgba(255,69,0,0.1)]">
               <MapPin className="h-4 w-4 text-[var(--ios-brand)]" />
             </div>
             <div>
@@ -216,9 +299,12 @@ export default function CustomerOrderDetailPage({
             ))}
           </ul>
           {order.total != null && (
-            <p className="mt-3 border-t border-black/[0.05] pt-3 text-right text-[16px] font-bold text-[var(--ios-brand)]">
-              ₮{Number(order.total).toLocaleString('mn-MN')}
-            </p>
+            <div className="mt-3 flex items-center justify-between border-t border-black/[0.05] pt-3">
+              <p className="text-[13px] font-semibold text-[var(--ios-secondary)]">Нийт дүн</p>
+              <p className="text-[17px] font-bold text-[var(--ios-brand)]">
+                ₮{Number(order.total).toLocaleString('mn-MN')}
+              </p>
+            </div>
           )}
         </div>
 

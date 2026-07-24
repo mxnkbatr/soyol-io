@@ -37,7 +37,7 @@ export default function AuthShell({
             className="auth-back"
             aria-label="Буцах"
           >
-            <ChevronLeft className="h-5 w-5" strokeWidth={2.4} />
+            <ChevronLeft className="h-5 w-5" strokeWidth={2.8} />
           </Link>
           <div className="inline-flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#ff4500] text-white shadow-[0_6px_16px_rgba(255,69,0,0.28)]">

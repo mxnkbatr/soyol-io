@@ -29,6 +29,7 @@ type LiveData = {
 function TrackContent({ orderId }: { orderId: string }) {
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
+  const openChat = searchParams.get('chat') === '1';
   const valid = useMemo(() => !!token && token.length > 0, [token]);
   const [live, setLive] = useState<LiveData | null>(null);
   const [progress, setProgress] = useState(0.35);
@@ -258,6 +259,7 @@ function TrackContent({ orderId }: { orderId: string }) {
                   peerRoleLabel={
                     live?.vehicleLabel ? `Хүргэгч · ${live.vehicleLabel}` : 'Хүргэгч'
                   }
+                  autoOpen={openChat}
                 />
               ) : (
                 <div className="rounded-[16px] bg-[#f3f4f6] px-4 py-3.5 text-center">

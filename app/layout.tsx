@@ -5,6 +5,7 @@ import ClientLayout from './ClientLayout';
 import NextTopLoader from 'nextjs-toploader';
 import CapacitorBackButton from '@components/providers/CapacitorBackButton';
 import { SITE_CONFIG } from '@lib/constants';
+import { THEME_BOOT_SCRIPT } from '@/lib/theme';
 
 const manrope = Manrope({
   subsets: ['latin', 'cyrillic'],
@@ -75,15 +76,21 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="mn" className={manrope.variable} data-scroll-behavior="smooth">
+    <html
+      lang="mn"
+      className={manrope.variable}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content={SITE_CONFIG.name} />
       </head>
-      <body className={`${manrope.className} min-h-screen bg-[var(--soyol-canvas)] antialiased`}>
+      <body className={`${manrope.className} min-h-screen bg-[var(--soyol-canvas)] text-[var(--soyol-ink)] antialiased`}>
         <NextTopLoader color="#FF4500" showSpinner={false} height={2.5} />
         <CapacitorBackButton />
         <ClientLayout>

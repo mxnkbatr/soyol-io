@@ -16,6 +16,8 @@ export type Notification = {
   isRead: boolean;
   createdAt: string;
   link?: string;
+  type?: string;
+  orderId?: string;
 };
 
 export default function NotificationBell() {
@@ -60,7 +62,11 @@ export default function NotificationBell() {
     }
   }, [open, fetchNotifications]);
 
-  const markAsRead = async (id: string, link?: string) => {
+  const markAsRead = async (
+    id: string,
+    link?: string,
+    meta?: { type?: string; orderId?: string }
+  ) => {
     // 1. Optimistic Update (instantly mark read in local state and close panel)
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
@@ -79,10 +85,32 @@ export default function NotificationBell() {
       console.error('Failed to mark notification as read:', err);
     }
 
-    // 3. Client-side navigation if a valid link exists
-    if (link && typeof link === 'string' && link.trim() !== '') {
-      router.push(link);
+    // 3. Navigate — chat opens with ?chat=1
+    let href = link && typeof link === 'string' ? link.trim() : '';
+    if (meta?.type === 'delivery_chat') {
+      if (href && !href.includes('chat=')) {
+        href = `${href}${href.includes('?') ? '&' : '?'}chat=1`;
+      } else if (!href && meta.orderId) {
+        href = `/active/${meta.orderId}?chat=1`;
+      }
     }
+    if (!href) return;
+
+    try {
+      const target = new URL(href, window.location.origin);
+      if (
+        target.pathname === window.location.pathname &&
+        (meta?.type === 'delivery_chat' || target.searchParams.get('chat') === '1')
+      ) {
+        const { openDeliveryChat } = await import('@/components/delivery/DeliveryContactBar');
+        openDeliveryChat(meta?.orderId || target.pathname.split('/').pop());
+        router.replace(href);
+        return;
+      }
+    } catch {
+      /* fall through */
+    }
+    router.push(href);
   };
 
   const markAllAsRead = async () => {
@@ -250,7 +278,9 @@ export default function NotificationBell() {
                         <li key={n.id ?? i}>
                           <button
                             type="button"
-                            onClick={() => markAsRead(n.id, n.link)}
+                            onClick={() =>
+                              markAsRead(n.id, n.link, { type: n.type, orderId: n.orderId })
+                            }
                             className={`w-full text-left p-3.5 rounded-[18px] active:scale-[0.98] transition-all flex items-start gap-3 ${!n.isRead
                               ? 'bg-[#FF5000]/[0.06] border border-[#FF5000]/10'
                               : 'bg-transparent border border-transparent hover:bg-[#F2F2F7]/60'

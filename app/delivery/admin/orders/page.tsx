@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Bike,
   Car,
+  CheckCircle2,
   CheckSquare,
   Footprints,
   Loader2,
@@ -83,6 +84,7 @@ export default function DeliveryAdminOrdersPage() {
   const [courierPayout, setCourierPayout] = useState('5000');
   const [manual, setManual] = useState(emptyManual);
   const [savingManual, setSavingManual] = useState(false);
+  const [forceCompletingId, setForceCompletingId] = useState<string | null>(null);
 
   const load = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -251,10 +253,32 @@ export default function DeliveryAdminOrdersPage() {
     }
   };
 
-  const tabs: { id: Tab; label: string; count: number }[] = [
+  const forceComplete = async (order: AdminOrder) => {
+    const ok = window.confirm(
+      `${order.code}\n\nPIN кодгүйгээр хүргэлт дуусгах уу?\n\nOTP шаардлагагүй.`
+    );
+    if (!ok) return;
+    setForceCompletingId(order.id);
+    try {
+      const res = await authFetch(`/api/delivery/admin/orders/${order.id}/force-complete`, {
+        method: 'POST',
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Дуусгаж чадсангүй');
+      toast.success(data.message || 'Хүргэлт дууслаа');
+      await load(true);
+    } catch (err: any) {
+      toast.error(err.message);
+    } finally {
+      setForceCompletingId(null);
+    }
+  };
+
+  const tabs: { id: Tab; label: string; short: string; count: number }[] = [
     {
       id: 'release',
       label: 'Дэлгүүрийн захиалга',
+      short: 'Гаргах',
       count: orders.filter(
         (o) =>
           ['confirmed', 'processing'].includes(o.status) &&
@@ -266,39 +290,42 @@ export default function DeliveryAdminOrdersPage() {
     {
       id: 'queue',
       label: 'Хүргэгчийн жагсаалт',
+      short: 'Бэлэн',
       count: orders.filter((o) => o.readyForDelivery && !o.courierId).length,
     },
     {
       id: 'manual',
       label: 'Гараар нэмэх',
+      short: 'Гараар',
       count: orders.filter((o) => o.manualDelivery && o.readyForDelivery && !o.courierId).length,
     },
     {
       id: 'all',
       label: 'Бүгд',
+      short: 'Бүгд',
       count: orders.filter((o) => o.status !== 'pending').length,
     },
   ];
 
   return (
-    <div className="px-4 py-5 lg:px-8 lg:py-8">
+    <div className="px-3.5 py-4 sm:px-4 lg:px-8 lg:py-8">
       <p className="text-[12px] font-semibold text-[var(--ios-brand)]">Operations</p>
-      <h1 className="mt-1 text-[32px] font-bold tracking-tight">Хүргэлт гаргах</h1>
-      <p className="mt-1 max-w-2xl text-[14px] leading-relaxed text-[var(--ios-secondary)]">
+      <h1 className="mt-1 text-[26px] font-bold tracking-tight sm:text-[32px]">Хүргэлт гаргах</h1>
+      <p className="mt-1 hidden max-w-2xl text-[14px] leading-relaxed text-[var(--ios-secondary)] sm:block">
         E-commerce дэлгүүрээс <strong className="font-semibold text-[var(--ios-label)]">хүргэлтээр</strong> төлбөр
         баталгаажсан захиалга энд автоматаар орно. Та тээвэр + орлого сонгоод «Хүргэлтэд гаргах» — дараа нь
         хүргэгчдийн жагсаалтад нэмэгдэнэ. Дэлгүүрийн pickup / checkout логик өөрчлөгдөхгүй.
       </p>
 
-      <div className="mt-4 rounded-[16px] border border-[rgba(255,69,0,0.15)] bg-[rgba(255,69,0,0.06)] px-4 py-3 text-[13px] leading-snug text-[var(--ios-label)]">
+      <div className="mt-3 rounded-[16px] border border-[rgba(255,69,0,0.15)] bg-[rgba(255,69,0,0.06)] px-3.5 py-3 text-[12px] leading-snug text-[var(--ios-label)] sm:mt-4 sm:px-4 sm:text-[13px]">
         <p className="font-bold text-[var(--ios-brand)]">Урсгал</p>
         <p className="mt-1 text-[var(--ios-secondary)]">
-          Дэлгүүр захиалга → төлбөр OK → <span className="font-semibold text-[var(--ios-label)]">Дэлгүүрийн захиалга</span> →
-          админ гаргах → <span className="font-semibold text-[var(--ios-label)]">Хүргэгчийн жагсаалт</span> → хүргэгч авна
+          Дэлгүүр → төлбөр OK → <span className="font-semibold text-[var(--ios-label)]">Гаргах</span> →
+          админ → <span className="font-semibold text-[var(--ios-label)]">Бэлэн</span> → хүргэгч
         </p>
       </div>
 
-      <div className="mt-5 flex gap-1.5 overflow-x-auto pb-1">
+      <div className="mt-4 grid grid-cols-4 gap-1.5 sm:mt-5 sm:flex sm:gap-1.5 sm:overflow-x-auto sm:pb-1">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -307,14 +334,17 @@ export default function DeliveryAdminOrdersPage() {
               setTab(t.id);
               setSelected(new Set());
             }}
-            className={`shrink-0 rounded-full px-3.5 py-2 text-[12px] font-bold ${
+            className={`rounded-[14px] px-1.5 py-2.5 text-center text-[11px] font-bold sm:shrink-0 sm:rounded-full sm:px-3.5 sm:py-2 sm:text-left sm:text-[12px] ${
               tab === t.id
-                ? 'bg-[var(--ios-brand)] text-white'
+                ? 'bg-[var(--ios-brand)] text-white shadow-sm'
                 : 'border border-black/[0.06] bg-white text-[var(--ios-secondary)]'
             }`}
           >
-            {t.label}
-            <span className="ml-1.5 opacity-80">{t.count}</span>
+            <span className="sm:hidden">{t.short}</span>
+            <span className="hidden sm:inline">{t.label}</span>
+            <span className="mt-0.5 block text-[10px] opacity-80 sm:mt-0 sm:ml-1.5 sm:inline">
+              {t.count}
+            </span>
           </button>
         ))}
       </div>
@@ -584,10 +614,7 @@ export default function DeliveryAdminOrdersPage() {
 
       {/* Sticky release bar — always visible while selecting */}
       {tab === 'release' && selected.size > 0 && (
-        <div
-          className="fixed inset-x-0 bottom-0 z-50 border-t border-black/[0.08] bg-white/95 px-4 py-3 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur-md lg:left-[260px]"
-          style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}
-        >
+        <div className="fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-50 border-t border-black/[0.08] bg-white/95 px-4 py-3 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur-md lg:bottom-0 lg:left-[272px]">
           <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-[13px] font-bold text-black">
@@ -718,6 +745,24 @@ export default function DeliveryAdminOrdersPage() {
                             </li>
                           ))}
                         </ul>
+                      )}
+                      {['confirmed', 'processing', 'shipped'].includes(o.status) && (
+                        <button
+                          type="button"
+                          disabled={forceCompletingId === o.id}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void forceComplete(o);
+                          }}
+                          className="mt-2.5 inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-emerald-500/15 px-3 text-[12px] font-bold text-emerald-700 disabled:opacity-50"
+                        >
+                          {forceCompletingId === o.id ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                          )}
+                          PINгүйгээр дуусгах
+                        </button>
                       )}
                     </div>
                     <div className="shrink-0 text-right">

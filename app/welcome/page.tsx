@@ -119,29 +119,29 @@ export default function WelcomePage() {
 
               <div className="mt-9 space-y-3">
                 <Link href="/sign-in?as=customer" className="auth-btn-ghost">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-[var(--auth-ink)] text-white">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-[#0f172a] text-white dark:bg-[#ff4500]">
                     <Package className="h-5 w-5" strokeWidth={2} />
                   </div>
                   <div className="min-w-0 flex-1 text-left">
-                    <p className="text-[16px] font-bold">Хэрэглэгч</p>
+                    <p className="text-[16px] font-bold text-[var(--auth-ink)]">Хэрэглэгч</p>
                     <p className="mt-0.5 text-[13px] font-medium text-[var(--auth-muted)]">
                       Захиалга · live tracking
                     </p>
                   </div>
-                  <ChevronRight className="h-5 w-5 text-[#a8a29e]" strokeWidth={2.2} />
+                  <ChevronRight className="h-5 w-5 text-[var(--auth-muted)]" strokeWidth={2.2} />
                 </Link>
 
                 <Link href="/sign-in?as=courier" className="auth-btn-dark">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-[#ff4500]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-white/15 text-white">
                     <Bike className="h-5 w-5" strokeWidth={2} />
                   </div>
                   <div className="min-w-0 flex-1 text-left">
-                    <p className="text-[16px] font-bold">Хүргэгч</p>
-                    <p className="mt-0.5 text-[13px] font-medium text-white/55">
+                    <p className="text-[16px] font-bold text-white">Хүргэгч</p>
+                    <p className="mt-0.5 text-[13px] font-medium text-white/80">
                       Бэлэн бараа · ажил эхлэх
                     </p>
                   </div>
-                  <ChevronRight className="h-5 w-5 text-white/35" strokeWidth={2.2} />
+                  <ChevronRight className="h-5 w-5 text-white/50" strokeWidth={2.2} />
                 </Link>
               </div>
 

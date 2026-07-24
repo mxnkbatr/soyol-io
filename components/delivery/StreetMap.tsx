@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { DEFAULT_UB } from '@/lib/delivery/geo';
+import { getMapBearing, getMapPitch, getMapboxStyle } from '@/lib/delivery/mapStyle';
+import { useTheme } from '@/context/ThemeContext';
 
 type MapLatLng = { lat: number; lng: number };
 
@@ -33,13 +35,10 @@ type StreetMapProps = {
 };
 
 /** Google Maps–like roads + parks (not flat gray light style) */
-const MAP_STYLE = 'mapbox://styles/mapbox/streets-v12';
 const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN || '';
 const ROUTE_BLUE = '#2563eb';
 const ROUTE_NEAR = '#16a34a';
 const FIT_PADDING = { top: 52, bottom: 52, left: 52, right: 52 };
-const MAP_PITCH = 42;
-const MAP_BEARING = -18;
 
 function formatDistance(m: number | null | undefined) {
   if (m == null || !Number.isFinite(m)) return null;
@@ -216,7 +215,7 @@ function add3dBuildings(map: mapboxgl.Map) {
   }
 }
 
-function ensureRouteLayers(map: mapboxgl.Map) {
+function ensureRouteLayers(map: mapboxgl.Map, isDark = false) {
   if (!map.getSource('route')) {
     map.addSource('route', {
       type: 'geojson',
@@ -228,6 +227,8 @@ function ensureRouteLayers(map: mapboxgl.Map) {
     });
   }
 
+  const casing = isDark ? '#0b1220' : '#ffffff';
+
   if (!map.getLayer('route-line-casing')) {
     map.addLayer({
       id: 'route-line-casing',
@@ -235,11 +236,17 @@ function ensureRouteLayers(map: mapboxgl.Map) {
       source: 'route',
       layout: { 'line-join': 'round', 'line-cap': 'round' },
       paint: {
-        'line-color': '#ffffff',
+        'line-color': casing,
         'line-width': 12,
         'line-opacity': 0.95,
       },
     });
+  } else {
+    try {
+      map.setPaintProperty('route-line-casing', 'line-color', casing);
+    } catch {
+      /* ignore */
+    }
   }
 
   if (!map.getLayer('route-line')) {
@@ -285,6 +292,7 @@ export default function StreetMap({
   overlayTitle = 'Улаанбаатар',
   overlaySubtitle = 'Live map',
 }: StreetMapProps) {
+  const { isDark } = useTheme();
   const shellRef = useRef<HTMLDivElement | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
@@ -295,6 +303,8 @@ export default function StreetMap({
   const onPinClickRef = useRef(onOrderPinClick);
   const routeAbortRef = useRef<AbortController | null>(null);
   const routeKeyRef = useRef('');
+  const styleRef = useRef(getMapboxStyle(isDark));
+  const [styleEpoch, setStyleEpoch] = useState(0);
   onPinClickRef.current = onOrderPinClick;
 
   const destination = customerPos || dropoffPos;
@@ -306,14 +316,17 @@ export default function StreetMap({
     mapboxgl.accessToken = TOKEN;
 
     const start = courierPos || destination || DEFAULT_UB;
+    const dark = document.documentElement.classList.contains('dark');
+    const style = getMapboxStyle(dark);
+    styleRef.current = style;
 
     const map = new mapboxgl.Map({
       container: mapContainerRef.current,
-      style: MAP_STYLE,
+      style,
       center: [start.lng, start.lat],
       zoom: 14.2,
-      pitch: MAP_PITCH,
-      bearing: MAP_BEARING,
+      pitch: getMapPitch(dark),
+      bearing: getMapBearing(dark),
       attributionControl: false,
       antialias: true,
       fadeDuration: 0,
@@ -331,18 +344,26 @@ export default function StreetMap({
       'translateZ(0)';
 
     map.on('load', () => {
+      const d = document.documentElement.classList.contains('dark');
       map.resize();
-      map.easeTo({ pitch: MAP_PITCH, bearing: MAP_BEARING, duration: 600 });
+      map.easeTo({ pitch: getMapPitch(d), bearing: getMapBearing(d), duration: 600 });
       quietPlaceLabels(map);
-      add3dBuildings(map);
-      ensureRouteLayers(map);
+      // Flat/readable map in dark UI — skip heavy 3D buildings (feels “game-like”)
+      if (!d) add3dBuildings(map);
+      ensureRouteLayers(map, d);
     });
 
-    // Re-apply if style reloads
+    // Re-apply if style reloads (theme switch)
     map.on('style.load', () => {
+      const d = document.documentElement.classList.contains('dark');
       quietPlaceLabels(map);
-      add3dBuildings(map);
-      ensureRouteLayers(map);
+      if (!d) add3dBuildings(map);
+      ensureRouteLayers(map, d);
+      // Force route / pin redraw after basemap swap
+      routeKeyRef.current = '';
+      (map as mapboxgl.Map & { __fitKey?: string }).__fitKey = undefined;
+      (map as mapboxgl.Map & { __orderPinKey?: string }).__orderPinKey = undefined;
+      setStyleEpoch((n) => n + 1);
     });
 
     mapRef.current = map;
@@ -372,12 +393,29 @@ export default function StreetMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Theme: keep bright streets + flatter camera (less game-like)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const next = getMapboxStyle(isDark);
+    if (styleRef.current !== next) {
+      styleRef.current = next;
+      routeKeyRef.current = '';
+      map.setStyle(next);
+    }
+    map.easeTo({
+      pitch: getMapPitch(isDark),
+      bearing: getMapBearing(isDark),
+      duration: 450,
+    });
+  }, [isDark]);
+
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
 
     const apply = () => {
-      ensureRouteLayers(map);
+      ensureRouteLayers(map, isDark);
 
       if (courierPos) {
         if (!driverMarkerRef.current) {
@@ -533,8 +571,8 @@ export default function StreetMap({
             map.easeTo({
               center: [courierPos.lng, courierPos.lat],
               zoom: 14.5,
-              pitch: MAP_PITCH,
-              bearing: MAP_BEARING,
+              pitch: getMapPitch(isDark),
+              bearing: getMapBearing(isDark),
               duration: 550,
             });
           } else {
@@ -542,8 +580,8 @@ export default function StreetMap({
               padding: FIT_PADDING,
               maxZoom: 15.5,
               duration: 750,
-              pitch: MAP_PITCH,
-              bearing: MAP_BEARING,
+              pitch: getMapPitch(isDark),
+              bearing: getMapBearing(isDark),
             });
           }
         }
@@ -552,13 +590,14 @@ export default function StreetMap({
 
     if (map.isStyleLoaded()) apply();
     else map.once('load', apply);
-  }, [courierPos, customerPos, dropoffPos, orderPins, proximity]);
+  }, [courierPos, customerPos, dropoffPos, orderPins, proximity, styleEpoch, isDark]);
+  // isDark used for camera pitch/bearing when fitting bounds
 
   if (!TOKEN) {
     return (
       <div className={`delivery-map-card soyol-mbx-missing ${className}`}>
-        <p className="text-[13px] font-semibold text-[#111827]">Mapbox token хэрэгтэй</p>
-        <p className="mt-1 max-w-[260px] text-center text-[12px] leading-relaxed text-[#6b7280]">
+        <p className="text-[13px] font-semibold text-[var(--ios-label,#111827)]">Mapbox token хэрэгтэй</p>
+        <p className="mt-1 max-w-[260px] text-center text-[12px] leading-relaxed text-[var(--ios-secondary,#6b7280)]">
           `.env.local` дээр `NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN` нэмээд серверээ дахин асаана уу.
         </p>
       </div>
@@ -566,7 +605,10 @@ export default function StreetMap({
   }
 
   return (
-    <div ref={shellRef} className={`delivery-map-card ${className}`}>
+    <div
+      ref={shellRef}
+      className={`delivery-map-card ${isDark ? 'delivery-map-card--dark' : ''} ${className}`}
+    >
       <div ref={mapContainerRef} className="delivery-map-canvas" />
       <div className="delivery-map-vignette" aria-hidden />
       <div className="delivery-map-shine" aria-hidden />

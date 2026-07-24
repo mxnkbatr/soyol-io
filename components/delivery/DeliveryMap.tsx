@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { motion } from 'framer-motion';
+import { useTheme } from '@/context/ThemeContext';
 
 type MapMode = 'track' | 'courier' | 'admin';
 
@@ -44,12 +45,16 @@ interface DeliveryMapProps {
 
 const StreetMap = dynamic(() => import('./StreetMap'), {
   ssr: false,
-  loading: () => (
-    <div className="flex h-full w-full items-center justify-center bg-[#eef1f4] text-[12px] font-semibold text-[#6b7280]">
+  loading: () => <MapLoadingPlaceholder />,
+});
+
+function MapLoadingPlaceholder() {
+  return (
+    <div className="flex h-full w-full items-center justify-center bg-[var(--ios-fill,#eef1f4)] text-[12px] font-semibold text-[var(--ios-secondary,#6b7280)]">
       Газрын зураг ачаалж байна…
     </div>
-  ),
-});
+  );
+}
 
 function project(
   points: { key: string; lat: number; lng: number }[]
@@ -103,11 +108,13 @@ function StylizedMap({
   proximity = false,
   viewerRole = 'customer',
 }: DeliveryMapProps) {
+  const { isDark } = useTheme();
   const customerLabel = viewerRole === 'customer' ? 'Та' : 'Захиалагч';
   const courierLabel = viewerRole === 'courier' ? 'Та' : 'Хүргэгч';
   const pinX = 40 + courierProgress * 140;
   const pinY = 150 - courierProgress * 70;
-  const isLight = light || mode === 'track';
+  // Follow app theme: dark mode → dark stylized map (ignore forced light prop)
+  const isLight = !isDark && (light || mode === 'track');
   const hasOrderPins = orderPins.length > 0;
   const liveMode = !!(courierPos || customerPos) && !hasOrderPins;
 

@@ -11,7 +11,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overscroll-behavior-y: none;
-    background: #FFFFFF;
+    background: var(--soyol-canvas);
     /* Hide scrollbar for Chrome, Safari and Opera */
     -webkit-overflow-scrolling: touch;
   }
@@ -63,6 +63,75 @@
   --glass-bg: rgba(255, 255, 255, 0.82);
   --glass-border: rgba(15, 23, 42, 0.06);
   --glass-shadow: rgba(15, 23, 42, 0.04);
+}
+
+/* ── Dark mode tokens (html.dark from ThemeProvider) ── */
+html.dark {
+  color-scheme: dark;
+
+  --brand-secondary: #e2e8f0;
+
+  --soyol-ink: #f1f5f9;
+  --soyol-muted: #94a3b8;
+  --soyol-soft: #64748b;
+  --soyol-line: rgba(148, 163, 184, 0.14);
+  --soyol-surface: #151a22;
+  --soyol-canvas: #0b0e13;
+  --soyol-canvas-2: #12161e;
+  --soyol-brand-soft: rgba(255, 69, 0, 0.18);
+  --soyol-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --soyol-shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.4);
+
+  --ios-bg: #0b0e13;
+  --ios-grouped-bg: #0b0e13;
+  --ios-secondary-bg: #151a22;
+  --ios-border: rgba(148, 163, 184, 0.16);
+  --ios-text-secondary: #94a3b8;
+
+  /* Delivery tokens (so var(--ios-*) works outside .ios-root too) */
+  --ios-bg-elevated: #151a22;
+  --ios-label: #f1f5f9;
+  --ios-secondary: #94a3b8;
+  --ios-tertiary: #64748b;
+  --ios-separator: rgba(148, 163, 184, 0.14);
+  --ios-fill: #1a2130;
+  --ios-fill-secondary: #12161e;
+  --ios-brand: #ff4500;
+  --ios-brand-2: #ff6a33;
+  --ios-cyan: #22d3ee;
+  --ios-red: #f87171;
+  --ios-green: #4ade80;
+
+  --glass-bg: rgba(21, 26, 34, 0.88);
+  --glass-border: rgba(148, 163, 184, 0.12);
+  --glass-shadow: rgba(0, 0, 0, 0.35);
+}
+
+html.dark .glass-white {
+  background: rgba(21, 26, 34, 0.92);
+  border-bottom-color: rgba(255, 69, 0, 0.45);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+}
+
+html.dark .card-clean {
+  background: var(--soyol-surface);
+  border-color: var(--soyol-line);
+  box-shadow: var(--soyol-shadow);
+}
+
+html.dark .ios-blur {
+  background: rgba(21, 26, 34, 0.86);
+}
+
+html.dark .ios-card,
+html.dark .ios-grouped-list,
+html.dark .ios-grouped-item {
+  background-color: var(--soyol-surface);
+  border-color: var(--soyol-line);
+}
+
+html.dark .ios-grouped-item:active {
+  background-color: #1c2330;
 }
 
 * {

@@ -6,7 +6,9 @@ import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { ChevronLeft, ChevronRight, List, Navigation, X } from 'lucide-react';
 import { DEFAULT_UB } from '@/lib/delivery/geo';
+import { getMapBearing, getMapPitch, getMapboxStyle } from '@/lib/delivery/mapStyle';
 import { triggerHaptic } from '@/lib/haptics';
+import { useTheme } from '@/context/ThemeContext';
 
 export type LiveMapOrder = {
   id: string;
@@ -35,7 +37,6 @@ type Props = {
 };
 
 const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN || '';
-const MAP_STYLE = 'mapbox://styles/mapbox/streets-v12';
 
 function formatRouteKm(m: number | null | undefined) {
   if (m == null || !Number.isFinite(m)) return '—';
@@ -142,6 +143,7 @@ export default function OrdersLiveMapSheet({
   onContinue,
   continueLabel = 'Үргэлжлүүлэх',
 }: Props) {
+  const { isDark } = useTheme();
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markersRef = useRef<Map<string, mapboxgl.Marker>>(new Map());
@@ -149,12 +151,14 @@ export default function OrdersLiveMapSheet({
   const fitKeyRef = useRef('');
   const routeAbortRef = useRef<AbortController | null>(null);
   const routeKeyRef = useRef('');
+  const styleRef = useRef(getMapboxStyle(isDark));
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
 
   const [routeDistanceM, setRouteDistanceM] = useState<number | null>(null);
   const [routeDurationSec, setRouteDurationSec] = useState<number | null>(null);
   const [routeLoading, setRouteLoading] = useState(false);
+  const [styleEpoch, setStyleEpoch] = useState(0);
 
   const selectedIndex = useMemo(() => {
     if (!orders.length) return -1;
@@ -193,26 +197,13 @@ export default function OrdersLiveMapSheet({
 
     mapboxgl.accessToken = TOKEN;
     const center = selected || courierPos || orders[0] || DEFAULT_UB;
+    const style = getMapboxStyle(isDark);
+    styleRef.current = style;
 
-    const map = new mapboxgl.Map({
-      container: mapContainerRef.current,
-      style: MAP_STYLE,
-      center: [center.lng, center.lat],
-      zoom: 13,
-      pitch: 40,
-      bearing: -12,
-      attributionControl: false,
-      antialias: true,
-      fadeDuration: 0,
-      dragRotate: false,
-      pitchWithRotate: false,
-      touchPitch: false,
-    });
-
-    map.on('load', () => {
-      map.resize();
+    const ensureLayers = (map: mapboxgl.Map) => {
+      const dark = document.documentElement.classList.contains('dark');
       hideClutterLabels(map);
-      add3dBuildings(map);
+      if (!dark) add3dBuildings(map);
       if (!map.getSource('route')) {
         map.addSource('route', {
           type: 'geojson',
@@ -229,8 +220,18 @@ export default function OrdersLiveMapSheet({
           type: 'line',
           source: 'route',
           layout: { 'line-join': 'round', 'line-cap': 'round' },
-          paint: { 'line-color': '#fff', 'line-width': 11, 'line-opacity': 0.95 },
+          paint: {
+            'line-color': dark ? '#0f172a' : '#fff',
+            'line-width': 11,
+            'line-opacity': 0.95,
+          },
         });
+      } else {
+        try {
+          map.setPaintProperty('route-casing', 'line-color', dark ? '#0f172a' : '#fff');
+        } catch {
+          /* ignore */
+        }
       }
       if (!map.getLayer('route-line')) {
         map.addLayer({
@@ -241,6 +242,33 @@ export default function OrdersLiveMapSheet({
           paint: { 'line-color': '#2563eb', 'line-width': 5.5, 'line-opacity': 1 },
         });
       }
+    };
+
+    const map = new mapboxgl.Map({
+      container: mapContainerRef.current,
+      style,
+      center: [center.lng, center.lat],
+      zoom: 13,
+      pitch: getMapPitch(isDark),
+      bearing: getMapBearing(isDark),
+      attributionControl: false,
+      antialias: true,
+      fadeDuration: 0,
+      dragRotate: false,
+      pitchWithRotate: false,
+      touchPitch: false,
+    });
+
+    map.on('load', () => {
+      map.resize();
+      ensureLayers(map);
+    });
+
+    map.on('style.load', () => {
+      ensureLayers(map);
+      routeKeyRef.current = '';
+      fitKeyRef.current = '';
+      setStyleEpoch((n) => n + 1);
     });
 
     mapRef.current = map;
@@ -260,6 +288,25 @@ export default function OrdersLiveMapSheet({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
+
+  // Theme → flatter camera + bright streets (readable, not “game dark”)
+  useEffect(() => {
+    if (!open) return;
+    const map = mapRef.current;
+    if (!map) return;
+    const next = getMapboxStyle(isDark);
+    if (styleRef.current !== next) {
+      styleRef.current = next;
+      routeKeyRef.current = '';
+      fitKeyRef.current = '';
+      map.setStyle(next);
+    }
+    map.easeTo({
+      pitch: getMapPitch(isDark),
+      bearing: getMapBearing(isDark),
+      duration: 450,
+    });
+  }, [isDark, open]);
 
   // Markers
   useEffect(() => {
@@ -376,8 +423,8 @@ export default function OrdersLiveMapSheet({
             padding: { top: 88, bottom: 220, left: 44, right: 44 },
             maxZoom: 14.2,
             duration: 700,
-            pitch: 40,
-            bearing: -12,
+            pitch: getMapPitch(document.documentElement.classList.contains('dark')),
+            bearing: getMapBearing(document.documentElement.classList.contains('dark')),
           });
         }
       } else if (selected) {
@@ -385,14 +432,14 @@ export default function OrdersLiveMapSheet({
           center: [selected.lng, selected.lat],
           zoom: Math.max(map.getZoom(), 13.5),
           duration: 450,
-          pitch: 40,
+          pitch: getMapPitch(document.documentElement.classList.contains('dark')),
         });
       }
     };
 
     if (map.isStyleLoaded()) sync();
     else map.once('load', sync);
-  }, [open, orders, selected, courierPos]);
+  }, [open, orders, selected, courierPos, styleEpoch]);
 
   return (
     <AnimatePresence>

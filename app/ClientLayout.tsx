@@ -6,6 +6,7 @@ import { Toaster } from 'react-hot-toast';
 import toast from 'react-hot-toast';
 import { LanguageProvider } from '@/context/LanguageContext';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
+import { ThemeProvider } from '@/context/ThemeContext';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
@@ -59,7 +60,8 @@ function AppShell({ children }: { children: React.ReactNode }) {
   // /active/[id] = full-screen order detail (own bottom actions) — hide dock
   const onActiveDelivery = !!pathname?.startsWith('/active');
 
-  const showTopBar = isAuthenticated && !hide && !isShopAdmin && !onActiveDelivery;
+  const showTopBar =
+    isAuthenticated && !hide && !isShopAdmin && !isDispatchRoute && !onActiveDelivery;
   const showCustomerNav = !hide && isAuthenticated && (isCustomer || isAdmin) && onCustomerArea;
   const showCourierNav =
     !hide &&
@@ -184,31 +186,33 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
 
   const appTree = (
     <SWRConfig value={swrDefaults}>
-      <LanguageProvider>
-        <AuthProvider>
-          <PushInit />
-          <ErrorBoundary>
-            <AnimatePresence>
-              {isOffline && (
-                <motion.div
-                  initial={{ y: -60, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: -60, opacity: 0 }}
-                  transition={{ type: 'spring', stiffness: 450, damping: 30 }}
-                  className="fixed top-0 left-0 right-0 z-[9999] bg-[#FF3B30] text-white px-4 py-2.5 text-center text-[11px] font-bold shadow-md flex items-center justify-center gap-2"
-                  style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 6px)' }}
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
-                  Интернет холболт тасарлаа. Холболтоо шалгана уу!
-                </motion.div>
-              )}
-            </AnimatePresence>
+      <ThemeProvider>
+        <LanguageProvider>
+          <AuthProvider>
+            <PushInit />
+            <ErrorBoundary>
+              <AnimatePresence>
+                {isOffline && (
+                  <motion.div
+                    initial={{ y: -60, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: -60, opacity: 0 }}
+                    transition={{ type: 'spring', stiffness: 450, damping: 30 }}
+                    className="fixed top-0 left-0 right-0 z-[9999] bg-[#FF3B30] text-white px-4 py-2.5 text-center text-[11px] font-bold shadow-md flex items-center justify-center gap-2"
+                    style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 6px)' }}
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
+                    Интернет холболт тасарлаа. Холболтоо шалгана уу!
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-            <AppShell>{children}</AppShell>
-            <Toaster position="top-right" reverseOrder={false} />
-          </ErrorBoundary>
-        </AuthProvider>
-      </LanguageProvider>
+              <AppShell>{children}</AppShell>
+              <Toaster position="top-right" reverseOrder={false} />
+            </ErrorBoundary>
+          </AuthProvider>
+        </LanguageProvider>
+      </ThemeProvider>
     </SWRConfig>
   );
 

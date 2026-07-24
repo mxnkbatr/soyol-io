@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ChevronRight, ClipboardList, History, LayoutDashboard, Map, Navigation, Wallet } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import ThemeToggle from '@/components/ThemeToggle';
 import {
   IOSLargeTitle,
   IOSScreen,
@@ -43,6 +44,7 @@ export default function CourierMePage() {
       </div>
 
       <div className="mt-4 space-y-3 px-4">
+        <ThemeToggle />
         <Link href="/board" className="dl-card flex items-center gap-3 p-4">
           <div className="ios-icon-tile ios-icon-tile-brand !h-10 !w-10 !rounded-[12px]">
             <LayoutDashboard className="h-4 w-4" />
