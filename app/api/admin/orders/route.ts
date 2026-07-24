@@ -127,6 +127,24 @@ export async function PUT(request: Request) {
                 console.error(`[Admin Order Update] Failed to send status update notification for order ${orderId}:`, err);
             });
 
+            // Delivery Ops: bank/manual confirm of shop delivery → release list
+            if (
+                (status === 'confirmed' || status === 'processing') &&
+                existingOrder.status === 'pending'
+            ) {
+                try {
+                    const { routeShopOrderToDeliveryAdmin } = await import(
+                        '@/lib/delivery/shopOrderBridge'
+                    );
+                    await routeShopOrderToDeliveryAdmin(
+                        { ...existingOrder, status },
+                        orderId
+                    );
+                } catch (e) {
+                    console.error('[Admin Order Update] Delivery bridge failed:', e);
+                }
+            }
+
             // Send Email (Fire-and-Forget)
             (async () => {
                 try {

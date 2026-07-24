@@ -162,6 +162,14 @@ export default function CheckoutPage() {
 
   const handleAddressSelect = (addr: Address) => {
     setSelectedAddressId(addr.id);
+    const parts: string[] = [];
+    if (addr.khoroo) {
+      parts.push(`${addr.khoroo}-${addr.city === 'Улаанбаатар' ? 'р хороо' : 'р баг'}`);
+    }
+    if (addr.street?.trim()) parts.push(addr.street.trim());
+    if (addr.entrance?.trim()) parts.push(`Орц: ${addr.entrance.trim()}`);
+    if (addr.floor?.trim()) parts.push(`Давхар: ${addr.floor.trim()}`);
+    if (addr.door?.trim()) parts.push(`Хаалга: ${addr.door.trim()}`);
     setFormData(prev => ({
       ...prev,
       city: addr.city,
@@ -171,7 +179,7 @@ export default function CheckoutPage() {
       entrance: addr.entrance || '',
       floor: addr.floor || '',
       door: addr.door || '',
-      address: `${addr.khoroo || ''}-${addr.city === 'Улаанбаатар' ? 'р хороо' : 'р баг'}, ${addr.street || ''}, ${addr.entrance ? `Орц: ${addr.entrance}, ` : ''}${addr.floor ? `Давхар: ${addr.floor}, ` : ''}${addr.door ? `Хаалга: ${addr.door}` : ''}`,
+      address: parts.join(', '),
       notes: addr.note || '',
     }));
   };
@@ -198,7 +206,17 @@ export default function CheckoutPage() {
         const next = { ...prev, [name]: value };
         // Auto-generate composite address string if it's a granular field change
         if (['khoroo', 'street', 'apartment', 'entrance', 'floor', 'door'].includes(name)) {
-          next.address = `${next.khoroo || ''}-${next.city === 'Улаанбаатар' ? 'р хороо' : 'р баг'}, ${next.street || ''}, ${next.entrance ? `Орц: ${next.entrance}, ` : ''}${next.floor ? `Давхар: ${next.floor}, ` : ''}${next.door ? `Хаалга: ${next.door}` : ''}`;
+          const parts: string[] = [];
+          if (next.khoroo) {
+            parts.push(
+              `${next.khoroo}-${next.city === 'Улаанбаатар' ? 'р хороо' : 'р баг'}`
+            );
+          }
+          if (next.street?.trim()) parts.push(next.street.trim());
+          if (next.entrance?.trim()) parts.push(`Орц: ${next.entrance.trim()}`);
+          if (next.floor?.trim()) parts.push(`Давхар: ${next.floor.trim()}`);
+          if (next.door?.trim()) parts.push(`Хаалга: ${next.door.trim()}`);
+          next.address = parts.join(', ');
         }
         return next;
       });

@@ -33,7 +33,7 @@ export interface NotificationPrefs {
 export interface User {
     _id?: ObjectId;
     phone: string;
-    role: 'admin' | 'user' | 'vendor';
+    role: 'admin' | 'user' | 'vendor' | 'courier';
     status: 'available' | 'in-call';
     name?: string;
     email?: string;

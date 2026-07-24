@@ -4,18 +4,18 @@
  */
 
 export const SITE_CONFIG = {
-  name: 'Soyol Video Shop',
-  description: 'Бүх бараа бөөний үнээр',
+  name: 'Soyol Delivery',
+  description: 'Хурдан, найдвартай хүргэлт',
   phone: '77-181818',
   email: 'info@soyolvideoshop.mn',
 } as const;
 
 export const NAV_LINKS = [
-  { id: 'home', label: 'Нүүр', href: '/' },
-  { id: 'categories', label: 'Ангилал', href: '/categories' },
-  { id: 'new', label: 'Шинэ бараа', href: '/new-arrivals' },
-  { id: 'about', label: 'Бидний тухай', href: '/about' },
-  { id: 'admin', label: '🛠️ Admin', href: '/admin' },
+  { id: 'home', label: 'Ажил', href: '/' },
+  { id: 'history', label: 'Түүх', href: '/history' },
+  { id: 'me', label: 'Профайл', href: '/me' },
+  { id: 'dispatch', label: 'Dispatch', href: '/delivery/admin' },
+  { id: 'track', label: 'Tracking', href: '/delivery/track/ord_88421?token=demo' },
 ] as const;
 
 export const FILTER_OPTIONS = [

@@ -10,7 +10,7 @@ const JWT_SECRET = new TextEncoder().encode(process.env.JWT_SECRET);
 
 export async function POST(request: Request) {
     try {
-        const { phone, password } = await request.json();
+        const { phone, password, expectedRole } = await request.json();
 
         if (!phone || !password) {
             return NextResponse.json({ error: 'Missing fields' }, { status: 400 });
@@ -29,6 +29,30 @@ export async function POST(request: Request) {
         if (!isValid) {
 
             return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 });
+        }
+
+        // Portal role gate: customer vs courier vs admin entry
+        if (expectedRole === 'courier') {
+            if (user.role !== 'courier' && user.role !== 'admin') {
+                return NextResponse.json(
+                    { error: 'Энэ бүртгэл хүргэгчийн эрхгүй. «Хүргэгч болох»-оор эрх авна уу.' },
+                    { status: 403 }
+                );
+            }
+        } else if (expectedRole === 'admin') {
+            if (user.role !== 'admin') {
+                return NextResponse.json(
+                    { error: 'Админ эрхгүй байна' },
+                    { status: 403 }
+                );
+            }
+        } else if (expectedRole === 'customer' || expectedRole === 'user') {
+            if (user.role === 'courier') {
+                return NextResponse.json(
+                    { error: 'Хүргэгчийн бүртгэлээр энд нэвтрэх боломжгүй. Хүргэгч нэвтрэх хэсгийг ашиглана уу.' },
+                    { status: 403 }
+                );
+            }
         }
 
         // Create JWT

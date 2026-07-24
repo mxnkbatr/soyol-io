@@ -171,6 +171,9 @@ export async function POST(req: NextRequest) {
       paymentMethod: body.paymentMethod || 'cash',
       shipping: body.shipping || {},
       shippingCost: body.shippingCost || 0,
+      // Tag shop checkout orders — Delivery Ops filters on this + deliveryMethod
+      // Does not affect shop admin / static pages / pickup flow.
+      orderSource: 'shop',
       hasPreOrder,
       deliveryEstimate,
       createdAt: new Date(),

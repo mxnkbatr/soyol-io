@@ -68,6 +68,14 @@ export async function POST(req: Request) {
       user = { ...newUser, _id: res.insertedId };
     }
 
+    // Guest checkout → claim orders by phone (same as register)
+    try {
+      const { claimGuestOrdersByPhone } = await import('@/lib/delivery/claimOrder');
+      await claimGuestOrdersByPhone(String(phone), user._id.toString());
+    } catch (e) {
+      console.error('[Verify OTP] guest order claim failed:', e);
+    }
+
     // Generate JWT
     const token = await new SignJWT({
       sub: user._id.toString(),

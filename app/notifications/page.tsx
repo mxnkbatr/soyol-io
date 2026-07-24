@@ -1,10 +1,11 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ChevronLeft, Bell } from 'lucide-react';
+import { Bell, ChevronLeft } from 'lucide-react';
 import { useUser } from '@/context/AuthContext';
+import { IOSScreen, IOSSpinnerScreen } from '@/components/delivery/ios/primitives';
+import '@/app/delivery/delivery.css';
 
 type Notification = {
   id: string;
@@ -34,12 +35,15 @@ export default function NotificationsPage() {
   }, [user?.id]);
 
   useEffect(() => {
-    if (!isSignedIn) { router.push('/sign-in'); return; }
+    if (!isSignedIn) {
+      router.push('/sign-in');
+      return;
+    }
     fetchAll();
   }, [isSignedIn, fetchAll, router]);
 
   const markRead = async (id: string, link?: string) => {
-    setNotifications(prev => prev.map(n => n.id === id ? { ...n, isRead: true } : n));
+    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, isRead: true } : n)));
     await fetch('/api/notifications', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -48,38 +52,75 @@ export default function NotificationsPage() {
     if (link) router.push(link);
   };
 
+  if (!isSignedIn) return <IOSSpinnerScreen />;
+
   return (
-    <div className="min-h-screen bg-[#F5F5F5]">
-      <div className="bg-white h-[56px] flex items-center px-4 shadow-sm sticky top-0 z-50">
-        <Link href="/" className="p-2 -ml-2 text-[#1A1A1A]">
-          <ChevronLeft className="w-6 h-6" strokeWidth={2} />
-        </Link>
-        <h1 className="flex-1 text-center text-[16px] font-bold text-[#1A1A1A] pr-8">Мэдэгдэл</h1>
+    <IOSScreen className="pb-10">
+      <div
+        className="sticky top-0 z-40 flex items-center gap-2 border-b border-black/[0.05] bg-white/95 px-3 py-2.5 backdrop-blur-sm"
+        style={{ paddingTop: 'max(8px, env(safe-area-inset-top))' }}
+      >
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--ios-brand)] active:bg-black/[0.04]"
+        >
+          <ChevronLeft className="h-6 w-6" strokeWidth={2} />
+        </button>
+        <h1 className="flex-1 text-center text-[17px] font-bold pr-10">Мэдэгдэл</h1>
       </div>
 
-      <div className="p-4 mt-2 flex flex-col gap-2">
+      <div className="mt-4 space-y-3 px-4">
         {loading ? (
           <div className="flex justify-center py-16">
-            <div className="w-8 h-8 border-[3px] border-[#FF5000] border-t-transparent rounded-full animate-spin" />
+            <div className="ios-spinner" />
           </div>
         ) : notifications.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 gap-3">
-            <Bell className="w-10 h-10 text-gray-300" />
-            <p className="text-gray-400 text-[14px]">Мэдэгдэл байхгүй байна</p>
+          <div className="dl-card px-5 py-14 text-center">
+            <Bell className="mx-auto h-10 w-10 text-[var(--ios-tertiary)]" />
+            <p className="mt-3 text-[15px] font-semibold text-[var(--ios-secondary)]">
+              Мэдэгдэл байхгүй байна
+            </p>
           </div>
         ) : (
           notifications.map((n) => (
-            <button key={n.id} onClick={() => markRead(n.id, n.link)}
-              className={`w-full text-left p-4 rounded-[16px] transition-all ${!n.isRead ? 'bg-[#FF5000]/[0.06] border border-[#FF5000]/10' : 'bg-white border border-transparent'}`}>
-              <h4 className="font-bold text-[15px] text-[#111]">{n.title}</h4>
-              <p className="text-[13px] text-gray-500 mt-1">{n.message}</p>
-              <span className="text-[11px] text-gray-400 mt-1 block">
-                {new Date(n.createdAt).toLocaleString('mn-MN')}
-              </span>
+            <button
+              key={n.id}
+              type="button"
+              onClick={() => markRead(n.id, n.link)}
+              className={`dl-card w-full p-4 text-left transition-transform active:scale-[0.99] ${
+                !n.isRead ? 'ring-2 ring-[rgba(255,69,0,0.18)]' : ''
+              }`}
+            >
+              <div className="flex items-start gap-3">
+                <div
+                  className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] ${
+                    !n.isRead
+                      ? 'bg-[rgba(255,69,0,0.12)] text-[var(--ios-brand)]'
+                      : 'bg-[var(--ios-fill)] text-[var(--ios-secondary)]'
+                  }`}
+                >
+                  <Bell className="h-4 w-4" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <h4 className="text-[15px] font-bold text-[var(--ios-label)]">{n.title}</h4>
+                    {!n.isRead && (
+                      <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--ios-brand)]" />
+                    )}
+                  </div>
+                  <p className="mt-1 text-[13px] leading-snug text-[var(--ios-secondary)]">
+                    {n.message}
+                  </p>
+                  <span className="mt-2 block text-[11px] font-medium text-[var(--ios-tertiary)]">
+                    {new Date(n.createdAt).toLocaleString('mn-MN')}
+                  </span>
+                </div>
+              </div>
             </button>
           ))
         )}
       </div>
-    </div>
+    </IOSScreen>
   );
 }

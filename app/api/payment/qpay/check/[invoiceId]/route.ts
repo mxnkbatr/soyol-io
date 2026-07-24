@@ -47,7 +47,7 @@ export async function GET(
                     console.error('[QPay Check] Failed to deduct inventory:', e);
                 }
 
-                // Notify Admin
+                // Notify Shop Admin (existing)
                 try {
                     const { notifyAdminNewOrder } = await import('@/lib/adminNotifications');
                     await notifyAdminNewOrder(
@@ -58,6 +58,19 @@ export async function GET(
                 } catch (e) {
                     console.error('[QPay Check] Failed to notify admin:', e);
                 }
+
+                // Delivery Ops bridge — shop delivery → admin release (not courier yet)
+                try {
+                    const { routeShopOrderToDeliveryAdmin } = await import('@/lib/delivery/shopOrderBridge');
+                    await routeShopOrderToDeliveryAdmin(
+                        { ...order, status: 'confirmed' },
+                        orderIdStr
+                    );
+                } catch (e) {
+                    console.error('[QPay Check] Delivery admin bridge failed:', e);
+                }
+
+                // Couriers notified when admin releases to delivery queue
 
                 // Notify Customer (Order received first, then payment confirmed - Non-blocking)
                 notifyOrderPlaced(orderIdStr).catch((err) => {

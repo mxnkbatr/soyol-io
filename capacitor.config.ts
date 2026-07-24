@@ -21,10 +21,9 @@ const config: CapacitorConfig = {
     },
     SplashScreen: {
       // Keep splash visible until the web app signals it's ready.
-      // This improves perceived startup time on slower networks.
       launchShowDuration: 0,
       launchAutoHide: false,
-      backgroundColor: "#ffffffff",
+      backgroundColor: "#FF4500",
       androidSplashResourceName: "splash",
       androidScaleType: "CENTER_CROP",
       showSpinner: false,

@@ -15,7 +15,7 @@ import { notifyAuthReady } from "@/lib/authEvents";
 interface User {
   id: string;
   phone: string;
-  role: "admin" | "user";
+  role: "admin" | "user" | "vendor" | "courier";
   status: "available" | "in-call";
   name?: string;
   fullName?: string;
@@ -32,6 +32,8 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   isAdmin: boolean;
+  isCourier: boolean;
+  isCustomer: boolean;
   login: (userData: User, token?: string) => void;
   logout: () => void;
   refreshUser: () => Promise<void>;
@@ -78,6 +80,8 @@ const AuthContext = createContext<AuthContextType>({
   isAuthenticated: false,
   isLoading: true,
   isAdmin: false,
+  isCourier: false,
+  isCustomer: false,
   login: () => {},
   logout: () => {},
   refreshUser: async () => {},
@@ -153,7 +157,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       writeAuthToken(null);
       setCartAuth(false);
       clearWishlist();
-      router.push("/sign-in");
+      router.push("/welcome");
       router.refresh();
     } catch (error) {
       console.error("Logout failed:", error);
@@ -186,6 +190,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAuthenticated: !isLoading && !!user,
         isLoading,
         isAdmin: user?.role === "admin",
+        isCourier: user?.role === "courier",
+        isCustomer:
+          user?.role === 'user' ||
+          user?.role === 'customer' ||
+          user?.role === 'vendor',
         login,
         logout,
         refreshUser,

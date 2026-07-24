@@ -29,24 +29,40 @@
 }
 
 :root {
-  /* Soyol Brand Colors */
+  /* Soyol Delivery — modern brand system */
   --brand-primary: #FF4500;
-  --brand-primary-light: #ff6a33;
-  --brand-primary-dark: #cc3700;
-  --brand-secondary: #000000;
+  --brand-primary-light: #FF6A33;
+  --brand-primary-dark: #D93A00;
+  --brand-secondary: #0F172A;
   --brand-accent: #FF4500;
 
-  /* iOS System Colors */
+  --soyol-ink: #0f172a;
+  --soyol-muted: #64748b;
+  --soyol-soft: #94a3b8;
+  --soyol-line: rgba(15, 23, 42, 0.08);
+  --soyol-surface: #ffffff;
+  --soyol-canvas: #f3f5f9;
+  --soyol-canvas-2: #e8ecf3;
+  --soyol-brand: #ff4500;
+  --soyol-brand-soft: rgba(255, 69, 0, 0.1);
+  --soyol-success: #16a34a;
+  --soyol-info: #0284c7;
+  --soyol-radius: 20px;
+  --soyol-radius-sm: 14px;
+  --soyol-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.06);
+  --soyol-shadow-lg: 0 4px 8px rgba(15, 23, 42, 0.04), 0 16px 40px rgba(15, 23, 42, 0.08);
+
+  /* iOS System Colors (compat) */
   --ios-bg: #FFFFFF;
-  --ios-grouped-bg: #F2F2F7;
-  --ios-secondary-bg: #F9F9F9;
-  --ios-border: #E5E5EA;
-  --ios-text-secondary: #8E8E93;
+  --ios-grouped-bg: #F3F5F9;
+  --ios-secondary-bg: #F8FAFC;
+  --ios-border: #E2E8F0;
+  --ios-text-secondary: #64748B;
 
   /* Glassmorphism */
-  --glass-bg: rgba(255, 255, 255, 0.8);
-  --glass-border: rgba(0, 0, 0, 0.05);
-  --glass-shadow: rgba(0, 0, 0, 0.03);
+  --glass-bg: rgba(255, 255, 255, 0.82);
+  --glass-border: rgba(15, 23, 42, 0.06);
+  --glass-shadow: rgba(15, 23, 42, 0.04);
 }
 
 * {
@@ -66,11 +82,11 @@ img {
 
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "SF Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  background: #FFFFFF;
-  color: #1c1c1e;
+  font-family: var(--font-soyol), 'Manrope', 'Segoe UI', sans-serif;
+  background: var(--soyol-canvas);
+  color: var(--soyol-ink);
   line-height: 1.5;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.018em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overscroll-behavior: none;
@@ -624,7 +640,7 @@ select {
   }
 
   .mobile-nav-pb {
-    padding-bottom: calc(49px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   }
 
   @media (min-width: 1024px) {

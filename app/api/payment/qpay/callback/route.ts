@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
             console.error('[QPay Callback] Failed to deduct inventory:', e);
         }
 
-        // Notify Admin
+        // Notify Shop Admin (existing — do not remove)
         try {
             const { notifyAdminNewOrder } = await import('@/lib/adminNotifications');
             await notifyAdminNewOrder(
@@ -85,6 +85,19 @@ export async function POST(req: NextRequest) {
         } catch (e) {
             console.error('[QPay Callback] Failed to notify admin:', e);
         }
+
+        // Delivery Ops: shop delivery orders → admin release list (not courier queue yet)
+        try {
+            const { routeShopOrderToDeliveryAdmin } = await import('@/lib/delivery/shopOrderBridge');
+            await routeShopOrderToDeliveryAdmin(
+                { ...order, status: 'confirmed' },
+                orderId
+            );
+        } catch (e) {
+            console.error('[QPay Callback] Delivery admin bridge failed:', e);
+        }
+
+        // Couriers are notified when admin releases to delivery queue
 
         // Notify Customer (Order received first, then payment confirmed)
         notifyOrderPlaced(orderId).catch((err) => {

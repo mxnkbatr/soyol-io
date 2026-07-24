@@ -52,6 +52,11 @@ const nextConfig = {
     },
     optimizePackageImports: ['lucide-react', 'framer-motion', 'react-hot-toast'],
   },
+  transpilePackages: ['mapbox-gl'],
+  // Keep Next.js "N" away from bottom tab bar
+  devIndicators: {
+    position: 'top-right',
+  },
 };
 
 module.exports = nextConfig;

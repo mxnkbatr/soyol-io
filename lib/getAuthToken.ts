@@ -1,17 +1,22 @@
 import { cookies, headers } from 'next/headers';
 import { AUTH_COOKIE_NAME } from './authCookie';
 
-/** Read JWT from httpOnly cookie or Authorization header (native app). */
+/** Read JWT — prefer Authorization Bearer (Capacitor / authFetch), then cookie. */
 export async function getAuthToken(): Promise<string | undefined> {
-  const cookieStore = await cookies();
-  const fromCookie = cookieStore.get(AUTH_COOKIE_NAME)?.value;
-  if (fromCookie) return fromCookie;
-
   const headerStore = await headers();
   const authHeader = headerStore.get('authorization');
   if (authHeader?.startsWith('Bearer ')) {
-    return authHeader.slice(7).trim();
+    const bearer = authHeader.slice(7).trim();
+    if (bearer) return bearer;
   }
 
-  return undefined;
+  const cookieStore = await cookies();
+  const raw = cookieStore.get(AUTH_COOKIE_NAME)?.value;
+  if (!raw) return undefined;
+
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
 }
