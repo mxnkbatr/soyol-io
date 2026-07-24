@@ -191,10 +191,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isLoading,
         isAdmin: user?.role === "admin",
         isCourier: user?.role === "courier",
-        isCustomer:
-          user?.role === 'user' ||
-          user?.role === 'customer' ||
-          user?.role === 'vendor',
+        isCustomer: user?.role === 'user' || user?.role === 'vendor',
         login,
         logout,
         refreshUser,

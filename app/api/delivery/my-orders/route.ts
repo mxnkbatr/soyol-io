@@ -12,16 +12,12 @@ import { VEHICLE_MN } from '@/lib/delivery/vehicles';
 const CONFIRMED = ['confirmed', 'processing', 'shipped', 'delivered'];
 const ACTIVE = ['confirmed', 'processing', 'shipped'];
 
-function customerStatusLabel(o: {
-  status: string;
-  courierId?: string | null;
-  courierFlowStep?: string | null;
-  courierPickedUpAt?: unknown;
-}) {
-  if (o.status === 'delivered') return 'Хүргэгдсэн';
-  if (o.status === 'cancelled') return 'Цуцлагдсан';
+function customerStatusLabel(o: Record<string, unknown>) {
+  const status = String(o.status || '');
+  if (status === 'delivered') return 'Хүргэгдсэн';
+  if (status === 'cancelled') return 'Цуцлагдсан';
   if (!o.courierId) {
-    if (o.status === 'processing' || o.status === 'confirmed') return 'Хүргэгч хүлээж байна';
+    if (status === 'processing' || status === 'confirmed') return 'Хүргэгч хүлээж байна';
     return 'Бэлтгэж байна';
   }
   const step = (o.courierFlowStep || 'accepted') as CourierFlowStep;
@@ -139,7 +135,7 @@ export async function GET() {
         id: o._id.toString(),
         code: `SD-${o._id.toString().slice(-5).toUpperCase()}`,
         status: o.status,
-        statusLabel: customerStatusLabel(o),
+        statusLabel: customerStatusLabel(o as Record<string, unknown>),
         paidAt: o.paidAt || null,
         paymentMethod: o.paymentMethod || null,
         total: o.total,

@@ -1,28 +1,20 @@
 /** Resolve courier pay from order fields (admin payout, else customer shipping fee). */
 
-export function orderCourierPayout(o: {
-  courierPayout?: unknown;
-  shippingCost?: unknown;
-  shippingFee?: unknown;
-}): number {
-  const explicit = Number(o.courierPayout);
+export function orderCourierPayout(o: Record<string, unknown> | null | undefined): number {
+  const src = o || {};
+  const explicit = Number(src.courierPayout);
   if (Number.isFinite(explicit) && explicit > 0) return Math.round(explicit);
-  const fee = Number(o.shippingCost ?? o.shippingFee);
+  const fee = Number(src.shippingCost ?? src.shippingFee);
   if (Number.isFinite(fee) && fee > 0) return Math.round(fee);
   return 0;
 }
 
-export function orderCourierTotal(o: {
-  courierPayout?: unknown;
-  shippingCost?: unknown;
-  shippingFee?: unknown;
-  courierTip?: unknown;
-  courierBonus?: unknown;
-}): number {
+export function orderCourierTotal(o: Record<string, unknown> | null | undefined): number {
+  const src = o || {};
   return (
-    orderCourierPayout(o) +
-    Math.max(0, Math.round(Number(o.courierTip) || 0)) +
-    Math.max(0, Math.round(Number(o.courierBonus) || 0))
+    orderCourierPayout(src) +
+    Math.max(0, Math.round(Number(src.courierTip) || 0)) +
+    Math.max(0, Math.round(Number(src.courierBonus) || 0))
   );
 }
 

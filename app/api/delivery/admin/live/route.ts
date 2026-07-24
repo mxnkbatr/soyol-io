@@ -121,7 +121,7 @@ export async function GET() {
         readyForDelivery: !!o.readyForDelivery,
         deliveryVehicleType: o.deliveryVehicleType || null,
         courierPayout: o.courierPayout ?? null,
-        packageLabel: formatPackageTag(o),
+        packageLabel: formatPackageTag(o as Record<string, unknown>),
         items: items.slice(0, 12).map((it) => ({
           name: it.name || 'Бараа',
           qty: Number(it.quantity || it.qty || 1),

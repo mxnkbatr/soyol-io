@@ -52,7 +52,7 @@ export async function POST(
             reason,
             at: now,
           },
-        },
+        } as any,
         $set: { updatedAt: now },
       }
     );

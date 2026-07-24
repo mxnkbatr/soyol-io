@@ -59,20 +59,18 @@ export async function claimOrdersAtomic(
 
 /** Customer owns order by userId or matching phone (guest checkout). */
 export function isOrderCustomer(
-  order: {
-    userId?: string | null;
-    phone?: string | null;
-    shipping?: { phone?: string | null } | null;
-  },
+  order: Record<string, unknown> | null | undefined,
   userId: string,
   phone?: string | null
 ): boolean {
+  if (!order) return false;
   if (order.userId && String(order.userId) === String(userId)) return true;
   if (!phone) return false;
   const p = String(phone).replace(/\D/g, '');
   if (p.length < 8) return false;
+  const shipping = (order.shipping || {}) as Record<string, unknown>;
   const orderPhone = String(order.phone || '').replace(/\D/g, '');
-  const shipPhone = String(order.shipping?.phone || '').replace(/\D/g, '');
+  const shipPhone = String(shipping.phone || '').replace(/\D/g, '');
   return orderPhone === p || shipPhone === p;
 }
 

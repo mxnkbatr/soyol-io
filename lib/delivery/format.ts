@@ -130,54 +130,41 @@ function normalizeCategory(v: unknown): PackageCategory {
   return 'general';
 }
 
-export function formatPackageTag(o: {
-  packageSize?: unknown;
-  packageCount?: unknown;
-  packageLabel?: unknown;
-  items?: unknown;
-}): string {
-  const info = buildPackageSafeInfo(o);
+export function formatPackageTag(o: Record<string, unknown> | null | undefined): string {
+  const info = buildPackageSafeInfo(o || {});
   return info.title;
 }
 
 /** Courier-safe package summary — no product names. */
-export function buildPackageSafeInfo(o: {
-  packageSize?: unknown;
-  packageCount?: unknown;
-  packageLabel?: unknown;
-  packageCategory?: unknown;
-  packageHandling?: {
+export function buildPackageSafeInfo(
+  o: Record<string, unknown> | null | undefined
+): PackageSafeInfo {
+  const src = o || {};
+  const handling = (src.packageHandling || {}) as {
     fragile?: boolean;
     upright?: boolean;
     horizontal?: boolean;
     coldChain?: boolean;
     nonBreakable?: boolean;
   };
-  fragile?: unknown;
-  upright?: unknown;
-  coldChain?: unknown;
-  items?: unknown;
-}): PackageSafeInfo {
-  const handling = o.packageHandling || {};
+  const items = Array.isArray(src.items) ? src.items : [];
   const qty =
-    Number(o.packageCount) ||
-    (Array.isArray(o.items)
-      ? o.items.reduce((s: number, it: any) => s + (Number(it.quantity || it.qty) || 1), 0)
-      : 0) ||
+    Number(src.packageCount) ||
+    items.reduce((s: number, it: any) => s + (Number(it.quantity || it.qty) || 1), 0) ||
     1;
-  const sizeKey = String(o.packageSize || '').toLowerCase();
+  const sizeKey = String(src.packageSize || '').toLowerCase();
   let sizeLabel = SIZE_MN[sizeKey] || '';
   if (!sizeLabel) {
     if (qty >= 5) sizeLabel = 'Том багц';
     else if (qty >= 2) sizeLabel = 'Дунд багц';
-    else sizeLabel = String(o.packageLabel || 'Жижиг багц');
+    else sizeLabel = String(src.packageLabel || 'Жижиг багц');
   }
 
-  const category = normalizeCategory(o.packageCategory || (handling as any).category);
-  const fragile = !!(handling.fragile ?? o.fragile);
-  const upright = !!(handling.upright ?? o.upright);
+  const category = normalizeCategory(src.packageCategory || (handling as any).category);
+  const fragile = !!(handling.fragile ?? src.fragile);
+  const upright = !!(handling.upright ?? src.upright);
   const horizontal = !!handling.horizontal;
-  const coldChain = !!(handling.coldChain ?? o.coldChain) || category === 'food';
+  const coldChain = !!(handling.coldChain ?? src.coldChain) || category === 'food';
   const nonBreakable = !!handling.nonBreakable && !fragile;
 
   const badges: PackageSafeInfo['badges'] = [
