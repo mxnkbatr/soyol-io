@@ -6,7 +6,6 @@ import { Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '@/context/AuthContext';
 import Link from 'next/link';
-import SocialAuthButtons from '@/components/SocialAuthButtons';
 import AuthShell from '@/components/delivery/auth/AuthShell';
 import { IOSSpinnerScreen } from '@/components/delivery/ios/primitives';
 import { resolvePostAuthPath } from '@/lib/delivery/onboarding';
@@ -258,11 +257,6 @@ function SignInContent() {
         </div>
       )}
 
-      {portal === 'customer' && (
-        <div className="mt-6">
-          <SocialAuthButtons mode="signIn" />
-        </div>
-      )}
     </AuthShell>
   );
 }

@@ -6,7 +6,6 @@ import { Phone, Loader2, Lock, User, Calendar } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
-import SocialAuthButtons from '@/components/SocialAuthButtons';
 import AuthShell from '@/components/delivery/auth/AuthShell';
 import { resolvePostAuthPath } from '@/lib/delivery/onboarding';
 
@@ -140,10 +139,6 @@ export default function SignUpPage() {
           {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Бүртгүүлэх'}
         </button>
       </form>
-
-      <div className="mt-6">
-        <SocialAuthButtons mode="signUp" />
-      </div>
     </AuthShell>
   );
 }

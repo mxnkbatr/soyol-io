@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bike, ChevronRight, Package, Shield } from 'lucide-react';
+import { Bike, ChevronRight, Package } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import SplashScreen from '@/components/delivery/SplashScreen';
 import { IOSSpinnerScreen } from '@/components/delivery/ios/primitives';
@@ -158,13 +158,6 @@ export default function WelcomePage() {
                     Эрх авах
                   </Link>
                 </p>
-                <Link
-                  href="/sign-in?as=admin"
-                  className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#a8a29e]"
-                >
-                  <Shield className="h-3.5 w-3.5" strokeWidth={2} />
-                  Админ нэвтрэх
-                </Link>
               </div>
             </div>
           </motion.div>
