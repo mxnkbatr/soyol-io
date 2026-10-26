@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight, Lock, Eye, BarChart2, Smartphone, PauseCircle, Trash2, AlertTriangle, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { authFetch } from '@/lib/clientAuth';
 import toast from 'react-hot-toast';
 
 export default function SecurityPage() {
@@ -23,14 +24,14 @@ export default function SecurityPage() {
 
     setIsDeleting(true);
     try {
-      const res = await fetch('/api/user/delete', { method: 'DELETE' });
-      const data = await res.json();
+      const res = await authFetch('/api/user/delete', { method: 'DELETE' });
+      const data = await res.json().catch(() => ({}));
 
       if (res.ok) {
-        toast.success('Данс амжилттай устгагдлаа');
+        toast.success('Бүртгэл амжилттай устгагдлаа');
         setShowDeleteModal(false);
         await logout();
-        router.push('/');
+        router.push('/welcome');
       } else {
         toast.error(data.error || 'Алдаа гарлаа');
       }
@@ -123,7 +124,7 @@ export default function SecurityPage() {
             >
               <div className="flex items-center gap-4">
                 <Trash2 className="w-[22px] h-[22px] text-[#FF3B30]" strokeWidth={1.5} />
-                <span className="text-[15px] font-bold text-[#FF3B30]">Данс устгах</span>
+                <span className="text-[15px] font-bold text-[#FF3B30]">Бүртгэл устгах</span>
               </div>
             </button>
           </div>
@@ -141,7 +142,7 @@ export default function SecurityPage() {
                 <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
                   <AlertTriangle className="w-5 h-5 text-[#FF3B30]" strokeWidth={2} />
                 </div>
-                <h3 className="text-[18px] font-bold text-[#1A1A1A]">Данс устгах</h3>
+                <h3 className="text-[18px] font-bold text-[#1A1A1A]">Бүртгэл устгах</h3>
               </div>
               <button type="button" onClick={() => { setShowDeleteModal(false); setDeleteConfirmText(''); }} className="p-1">
                 <X className="w-5 h-5 text-[#999]" />

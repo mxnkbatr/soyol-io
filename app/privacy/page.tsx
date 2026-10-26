@@ -25,11 +25,19 @@ export default function PrivacyPage() {
       </section>
 
       <section className="mb-8">
-        <h2 className="text-base font-bold text-[#1C1C1E] mb-2">5. Холбоо барих</h2>
+        <h2 className="text-base font-bold text-[#1C1C1E] mb-2">5. Бүртгэл устгах</h2>
+        <p className="text-sm text-gray-600 leading-relaxed">
+          Апп доторх Профайл → «Бүртгэл устгах» товчоор дансаа устгаж болно. Устгасны дараа профайл болон
+          холбоотой мэдэгдэл устана.
+        </p>
+      </section>
+
+      <section className="mb-8">
+        <h2 className="text-base font-bold text-[#1C1C1E] mb-2">6. Холбоо барих</h2>
         <p className="text-sm text-gray-600 leading-relaxed">Асуулт байвал: support@soyol.mn</p>
       </section>
 
-      <p className="text-xs text-gray-400">Сүүлд шинэчлэгдсэн: 2025 он</p>
+      <p className="text-xs text-gray-400">Сүүлд шинэчлэгдсэн: 2026.10.26</p>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ChevronRight, ClipboardList, History, LayoutDashboard, Map, Navigation, Wallet } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import ThemeToggle from '@/components/ThemeToggle';
+import DeleteAccountButton from '@/components/delivery/DeleteAccountButton';
 import {
   IOSLargeTitle,
   IOSScreen,
@@ -91,10 +92,23 @@ export default function CourierMePage() {
         )}
       </div>
 
-      <div className="mt-8 px-4">
+      <div className="mt-8 space-y-2 px-4 pb-2">
+        <Link
+          href="/terms"
+          className="block text-center text-[13px] font-semibold text-[var(--ios-secondary)]"
+        >
+          Үйлчилгээний нөхцөл
+        </Link>
+        <Link
+          href="/privacy"
+          className="block text-center text-[13px] font-semibold text-[var(--ios-secondary)]"
+        >
+          Нууцлалын бодлого
+        </Link>
         <button type="button" onClick={() => logout()} className="ios-btn-secondary !text-[var(--ios-red)]">
           Гарах
         </button>
+        <DeleteAccountButton redirectTo="/welcome" />
       </div>
     </IOSScreen>
   );

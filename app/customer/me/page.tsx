@@ -14,6 +14,7 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import { authFetch } from '@/lib/clientAuth';
 import ThemeToggle from '@/components/ThemeToggle';
+import DeleteAccountButton from '@/components/delivery/DeleteAccountButton';
 import {
   IOSLargeTitle,
   IOSScreen,
@@ -173,7 +174,19 @@ export default function CustomerMePage() {
         </div>
       </div>
 
-      <div className="mt-4 px-4">
+      <div className="mt-4 space-y-2 px-4 pb-2">
+        <Link
+          href="/terms"
+          className="block text-center text-[13px] font-semibold text-[var(--ios-secondary)]"
+        >
+          Үйлчилгээний нөхцөл
+        </Link>
+        <Link
+          href="/privacy"
+          className="block text-center text-[13px] font-semibold text-[var(--ios-secondary)]"
+        >
+          Нууцлалын бодлого
+        </Link>
         <button
           type="button"
           onClick={() => logout()}
@@ -181,6 +194,7 @@ export default function CustomerMePage() {
         >
           Гарах
         </button>
+        <DeleteAccountButton redirectTo="/welcome" />
       </div>
     </IOSScreen>
   );
