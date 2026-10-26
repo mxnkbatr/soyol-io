@@ -7,10 +7,10 @@ if (keystorePropertiesFile.exists()) {
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "mn.soyol.shop"
+    namespace = "mn.delivery.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "mn.soyol.shop"
+        applicationId "mn.delivery.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 21

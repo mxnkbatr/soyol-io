@@ -120,7 +120,7 @@ export default function SocialAuthButtons({ mode }: SocialAuthButtonsProps) {
       if (Capacitor.isNativePlatform()) {
         const { SignInWithApple } = await import('@capacitor-community/apple-sign-in');
         const result = await SignInWithApple.authorize({
-          clientId: process.env.NEXT_PUBLIC_APPLE_CLIENT_ID || 'mn.soyol.shop',
+          clientId: process.env.NEXT_PUBLIC_APPLE_CLIENT_ID || 'mn.delivery.app',
           redirectURI: 'https://soyol-io.vercel.app/api/auth/apple',
           scopes: 'email name',
         });

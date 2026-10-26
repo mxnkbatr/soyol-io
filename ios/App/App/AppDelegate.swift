@@ -13,7 +13,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         if Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
             FirebaseApp.configure()
         } else {
-            NSLog("Soyol Shop: GoogleService-Info.plist missing — skipping Firebase init")
+            NSLog("Soyol Delivery: GoogleService-Info.plist missing — skipping Firebase init")
         }
         return true
     }

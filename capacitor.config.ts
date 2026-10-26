@@ -1,8 +1,8 @@
 import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'mn.soyol.shop',
-  appName: 'Soyol Shop',
+  appId: 'mn.delivery.app',
+  appName: 'Soyol Delivery',
   webDir: 'public',
   ios: {
     // Prevent iOS WebView from adding automatic top inset (safe-area gap).

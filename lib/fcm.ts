@@ -137,7 +137,7 @@ function buildPushPayload({
       headers: {
         "apns-priority": "10",
         "apns-push-type": "alert",
-        "apns-topic": "mn.soyol.shop",
+        "apns-topic": "mn.delivery.app",
       },
       payload: {
         aps: {

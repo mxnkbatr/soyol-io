@@ -2,7 +2,7 @@ export default function PrivacyPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-12 pb-32">
       <h1 className="text-2xl font-black text-[#1C1C1E] mb-2">Нууцлалын бодлого</h1>
-      <p className="text-sm text-gray-400 mb-8">Soyol Shop — mn.soyol.shop</p>
+      <p className="text-sm text-gray-400 mb-8">Soyol Delivery — mn.delivery.app</p>
 
       <section className="mb-8">
         <h2 className="text-base font-bold text-[#1C1C1E] mb-2">1. Цуглуулах мэдээлэл</h2>

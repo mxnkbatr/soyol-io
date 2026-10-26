@@ -10,7 +10,7 @@ const path = require('path');
 
 const OUT = path.join(__dirname, '../android/app/google-services.json');
 const EXPECTED_PROJECT = 'soyol-c0a5c';
-const EXPECTED_PACKAGE = 'mn.soyol.shop';
+const EXPECTED_PACKAGE = 'mn.delivery.app';
 
 function readJsonFromEnv() {
   const raw = process.env.GOOGLE_SERVICES_JSON;

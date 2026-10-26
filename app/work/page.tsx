@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -493,9 +494,14 @@ function WorkHubInner() {
   const [acceptingId, setAcceptingId] = useState<string | null>(null);
   const [mapFocusId, setMapFocusId] = useState<string | null>(null);
   const [liveMapOpen, setLiveMapOpen] = useState(false);
+  const [fabMounted, setFabMounted] = useState(false);
   const knownIds = useRef<Set<string>>(new Set());
   const firstLoad = useRef(true);
   const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  useEffect(() => {
+    setFabMounted(true);
+  }, []);
 
   useEffect(() => {
     const t = searchParams.get('tab');
@@ -1137,12 +1143,32 @@ function WorkHubInner() {
         )}
       </AnimatePresence>
 
-      {liveMapOrders.length > 0 && !liveMapOpen && !bounceOffer && (
-        <button type="button" className="live-map-fab" onClick={openLiveMap}>
-          <MapIcon className="h-[18px] w-[18px]" strokeWidth={2.4} />
-          Газрын зураг
-        </button>
-      )}
+      {fabMounted &&
+        liveMapOrders.length > 0 &&
+        !liveMapOpen &&
+        !bounceOffer &&
+        createPortal(
+          <button
+            type="button"
+            className="live-map-fab"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              openLiveMap();
+            }}
+            onPointerDown={(e) => {
+              // Keep list scroll / card presses from stealing the tap
+              e.stopPropagation();
+            }}
+            onTouchStart={(e) => {
+              e.stopPropagation();
+            }}
+          >
+            <MapIcon className="h-[18px] w-[18px]" strokeWidth={2.4} />
+            Газрын зураг
+          </button>,
+          document.body
+        )}
 
       <OrdersLiveMapSheet
         open={liveMapOpen}

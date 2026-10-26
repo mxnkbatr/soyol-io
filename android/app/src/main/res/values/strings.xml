@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Soyol Shop</string>
-    <string name="title_activity_main">Soyol Shop</string>
-    <string name="package_name">mn.soyol.shop</string>
-    <string name="custom_url_scheme">mn.soyol.shop</string>
+    <string name="app_name">Soyol Delivery</string>
+    <string name="title_activity_main">Soyol Delivery</string>
+    <string name="package_name">mn.delivery.app</string>
+    <string name="custom_url_scheme">mn.delivery.app</string>
 </resources>

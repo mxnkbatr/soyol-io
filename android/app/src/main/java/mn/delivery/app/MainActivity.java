@@ -1,4 +1,4 @@
-package mn.soyol.shop;
+﻿package mn.delivery.app;
 
 import com.getcapacitor.BridgeActivity;
 
