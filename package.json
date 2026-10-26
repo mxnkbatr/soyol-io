@@ -5,6 +5,7 @@
     "postinstall": "patch-package",
     "dev": "next dev -H 0.0.0.0",
     "build": "next build",
+    "appflow:build": "node scripts/appflow-web-build.js",
     "start": "next start",
     "lint": "next lint",
     "prepare:native-firebase": "node scripts/prepare-native-firebase.js",
