@@ -11,7 +11,7 @@ const config: CapacitorConfig = {
     scrollEnabled: true,
   },
   server: {
-    url: 'https://soyol-io.vercel.app',
+    url: 'https://delivery-app-five-iota.vercel.app',
     androidScheme: 'https',
     errorPath: '/offline.html',
   },

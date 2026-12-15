@@ -51,6 +51,8 @@
 	<array>
 		<string>remote-notification</string>
 	</array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Your location is used to show your position to the customer and guide the route while you deliver an order.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Профайл зураг авахад ашиглана</string>
 	<key>NSMicrophoneUsageDescription</key>
